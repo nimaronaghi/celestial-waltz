@@ -33,7 +33,7 @@ The historical filenames describe initial conditions. The disk starts with expon
 
 ## Redraw existing results
 
-Run the following in a checkout. The commands read the deposited tables, particle states and parameters. They leave the archived experiments in place. The profile command also evaluates a one-dimensional radius grid from the same saved policy choices.
+Run the following from the repository root in an [activated environment](numerical-methods.md#setup). The commands read the deposited tables, particle states and parameters. They leave the archived experiments in place. The profile command also evaluates a one-dimensional radius grid from the same saved policy choices.
 
 ```bash
 python -m pip install -e ".[plot,study]"
@@ -45,6 +45,8 @@ celestial-waltz passage-figure --output results/figures
 celestial-waltz sensitivity-figure --output results/figures
 python generate_images.py --from-csv images --output results/gallery
 ```
+
+These commands also work on a CPU without CuPy. Keep `--output` when using the figure and study renderers to avoid overwriting tracked exports. The circular-orbit and CPU benchmark plots use subfolders `validation/` and `benchmark/`. The profile calculation writes `radial.csv` with the expected losses at 801 radii for the saved pair of lengths.
 
 Omit `--from-csv images` to rerun the four CPU examples. To recreate the film and its time series, see the [encounter recipe](encounter.md#reproduction). The video uses larger, light-on-dark type for playback. The [film epochs](../examples/encounter/snapshots.pdf) and [later epochs](../examples/encounter/return.pdf) use square cells, a common count scale and a white background for print.
 

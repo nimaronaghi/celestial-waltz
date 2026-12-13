@@ -84,16 +84,38 @@ These are ratios of medians for full FP64 calls, including GPU transfers. The CP
 
 ## Run and inspect
 
-With a compatible NVIDIA driver, the [CuPy component wheels](https://docs.cupy.dev/en/stable/install.html) supply the CUDA 12 libraries. Use a fresh virtual environment. Avoid installing multiple CuPy distributions in one environment. The CUDA extra is separate from the original `gpu` PyTorch extra.
+To [redraw the saved benchmark](figure-guide.md#redraw-existing-results),
+you only need the `study` and `plot` extras. Measuring a new run requires
+an NVIDIA GPU and a compatible driver. The [CuPy component wheels](https://docs.cupy.dev/en/stable/install.html)
+supply the CUDA 12 libraries. Use a [fresh environment](numerical-methods.md#setup)
+with a single CuPy distribution. The `gpu` extra installs the separate
+PyTorch solver.
+
+Start with the field tests and a small benchmark. Neither 257 nor 513
+is a multiple of the 128-source tile size, so each run exercises a
+partially filled final tile.
 
 ```bash
 python -m pip install -e ".[cuda,plot]"
-celestial-waltz cuda-benchmark --output results/cuda
-celestial-waltz study-figures --cuda results/cuda
 python -m unittest discover -s tests -p test_fields.py -v
+celestial-waltz cuda-benchmark --counts 257 513 --repeats 3 --output results/cuda-smoke
 ```
 
-For a short check, add `--counts 257 513 --repeats 3`. CUDA commands require an actual device. With only `.[study,plot]` installed you can rerender the saved benchmark using `celestial-waltz study-figures --cuda examples/cuda --output results/figures`.
+For the six recorded sizes and nine repeats per mode, use the defaults
+below. Set `OPENBLAS_NUM_THREADS=1` in your shell to match the recorded
+CPU thread setting. Choose a new or empty benchmark directory each time.
+
+```bash
+celestial-waltz cuda-benchmark --output results/cuda
+celestial-waltz study-figures --cuda results/cuda --output results/cuda-figures
+```
+
+Compare `accuracy.csv` with the [saved errors](../examples/cuda/accuracy.csv)
+and check the fixture hashes in `benchmark.json`. In `timings.csv`,
+`kernel_ms` measures the resident kernel. Use `wall_ms` for the comparison
+with the CPU because it includes GPU transfers. Timings vary between runs.
+
+### Evaluate an independent target from Python
 
 ```python
 import numpy as np

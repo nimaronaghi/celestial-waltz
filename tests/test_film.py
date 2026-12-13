@@ -16,6 +16,18 @@ MEDIA = all(find_spec(p) for p in ("numpy", "PIL", "imageio_ffmpeg", "matplotlib
 
 
 class TestSavedEncounter(unittest.TestCase):
+    def test_wide_and_annotated_views_match_at_every_epoch(self):
+        wide = ROOT / "examples" / "cluster-passage" / "separation.csv"
+        with wide.open(encoding="utf-8", newline="") as f:
+            distance = list(csv.DictReader(f))
+        with (PUBLISHED / "diagnostics.csv").open(encoding="utf-8", newline="") as f:
+            annotated = list(csv.DictReader(f))
+        self.assertEqual(len(distance), 289)
+        for left, right in zip(distance, annotated, strict=True):
+            self.assertEqual(int(left["frame"]), int(right["frame"]))
+            self.assertEqual(float(left["time"]), float(right["time"]))
+            self.assertEqual(float(left["centroid_distance"]), float(right["separation"]))
+
     def test_manifests_match_sources_and_publication(self):
         report = json.loads((PUBLISHED / "film.json").read_text(encoding="utf-8"))
         run = json.loads((PUBLISHED / "run.json").read_text(encoding="utf-8"))

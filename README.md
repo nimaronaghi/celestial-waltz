@@ -12,14 +12,15 @@ solver with custom CUDA kernels, reproducible experiments and automated tests.
 
 [One-page overview (PDF)](docs/Celestial-Waltz.pdf) · [Simulation walkthrough](docs/encounter.md) · [Scientific figures](docs/figure-guide.md) · [Research](docs/force-resolution.md) · [GPU benchmarks](docs/cuda.md) · [Quick start](#quick-start)
 
-[![Blue and gold particle clouds approach, overlap and separate as a graph follows their centers of mass](examples/encounter/preview.gif)](examples/encounter/encounter.mp4)
+[![Blue and gold particle clouds approach, overlap and separate in a fixed wide-angle view](examples/cluster-passage/preview.webp)](https://raw.githubusercontent.com/nimaronaghi/celestial-waltz/main/examples/cluster-passage/passage.mp4)
 
 **Two clusters, 16,384 particles.** Each color follows the same particles
-throughout the run. The circle and square mark their centers of mass. The graph tracks
-the actual three-dimensional distance between those centers, including
+throughout the run. The bar spans two scale radii. In the [annotated
+view](docs/encounter.md), a circle and square mark each group's center of
+mass. The graph tracks their three-dimensional separation, including
 particles that leave the picture.
 
-[Watch the 1080p movie](https://raw.githubusercontent.com/nimaronaghi/celestial-waltz/main/examples/encounter/encounter.mp4) · [Start](examples/encounter/start.png) · [Closest sample](examples/encounter/closest.png) · [End](examples/encounter/end.png) · [Frame data](examples/encounter/diagnostics.csv)
+[Wide-screen movie (12 s, 18 MB)](https://raw.githubusercontent.com/nimaronaghi/celestial-waltz/main/examples/cluster-passage/passage.mp4) · [Annotated movie (1080p, 14 MB)](https://raw.githubusercontent.com/nimaronaghi/celestial-waltz/main/examples/encounter/encounter.mp4) · [Three snapshots](examples/cluster-passage/sequence.png) · [Frame data](examples/encounter/diagnostics.csv)
 
 ## How much does the timestep change the movie?
 
@@ -44,13 +45,19 @@ timesteps show that contrast, though individual particle paths diverge.
 | [CPU simulator](nbody.py) with direct gravity, Barnes–Hut, leapfrog and RK4 | [Analytic orbits, symmetry, conservation and convergence tests](docs/physics-verification.md) |
 | [Rendering pipeline](celestial_waltz/film.py) with a fixed camera and data overlays | [Checksums, centroid reconstruction and frame decoding](tests/test_film.py) |
 
+**Keeping close pairs distinct.** Two particles in a [tree regression test](tests/test_physics.py)
+are only 10⁻⁷ units apart, with a third 10¹⁰ units away. Shifting the origin
+to build the tree can round the close pair to the same location. The solver
+keeps the original coordinates for pair forces.
+
 ## GPU performance and precision
 
 **Does more accurate summation change the motion?** Four replays of the
 16,384-particle encounter vary only how the GPU computes forces.
-Compensated summation brought the final particle positions **6.36×
-closer** to the double-precision replay than ordinary single precision did,
-measured by root mean square distance. At the last frame, halving the timestep
+Kahan summation carries a rounding correction into the next addition.
+It reduced the final root mean square position difference from the
+double-precision replay by a factor of **6.36** compared with ordinary
+single precision. At the last frame, halving the timestep
 from 1/48 to 1/96 changed positions about **102 times more** than switching
 from double to ordinary single precision for forces.
 
@@ -77,14 +84,20 @@ That point cannot establish how performance scales with size.
 
 [Measurement protocol](docs/cuda.md) · [Raw timings](examples/cuda/timings.csv) · [GPU literature](docs/literature/gpu.md)
 
-## Research question · Where does smoothing help?
+## What the average misses
 
 A nearby particle can dominate a force estimate. Softening reduces that
 noise but distorts the average field. A separate **static** experiment
 asks how to pick a single softening length for a smooth Plummer sphere
-when accuracy in the outskirts matters.
+when accuracy in the outskirts matters. Its known gravitational field lets us
+measure the error directly.
 
 ![Absolute and percentage changes in predicted force error by distance from the center](examples/softening/profile.png)
+
+The [calculation](celestial_waltz/softening.py) separates bias from sampling
+noise. A [grid search](celestial_waltz/study.py) chooses one length for the
+whole sphere to minimize the worst percentage penalty relative to each
+region's own best result, subject to a whole-sphere error budget.
 
 At 65,536 particles, the outer fifth by mass contributed only 0.19% of the
 minimum whole-sphere error. Allowing up to 5% more **expected** mean squared
@@ -103,17 +116,23 @@ draw](docs/force-resolution.md#does-the-result-survive-a-new-draw)
 shows how even a 512-cloud sample can exceed the 5% budget. Both runs
 measure field recovery at one instant.
 
-[Derivation and uncertainty](docs/force-resolution.md) · [Raw measurements](examples/softening/clouds.csv) · [Three-part literature review](docs/literature/README.md)
+[Check the numbers without a GPU](docs/force-resolution.md#check-the-reported-changes-without-a-gpu) · [Derivation and uncertainty](docs/force-resolution.md) · [Raw measurements](examples/softening/clouds.csv) · [Three-part literature review](docs/literature/README.md)
 
 ## Quick start
 
-From a checkout, use Python 3.10+ in an activated virtual environment.
-The CPU core has no third-party runtime dependencies.
+The CPU core needs only Python 3.10 or later.
 
 ```bash
-python -m pip install -e .
-celestial-waltz validate --output results/two-body
+git clone https://github.com/nimaronaghi/celestial-waltz.git
+cd celestial-waltz
+python -m celestial_waltz validate --output results/two-body
 ```
+
+Open `results/two-body/report.json` for the convergence and conservation
+checks. In the [saved binary orbit](examples/validation/validation.png),
+the final position error fell by a factor of four as leapfrog went from
+512 to 1,024 steps per orbit. For the commands below, [activate a virtual
+environment](docs/numerical-methods.md#setup) in the checkout.
 
 **Make a small movie on CPU.** These commands simulate 64 particles per
 cloud, repeat at half the step and render a video, GIF and three stills.
@@ -131,4 +150,4 @@ commands](docs/cuda.md#run-and-inspect) and [force study](docs/force-resolution.
 specify the settings for each calculation. The original PyTorch backend
 remains available with `.[gpu]`.
 
-[Toolkit and API examples](docs/toolkit.md) · [Numerical methods](docs/numerical-methods.md) · [Tests](tests/) · [Contributing](CONTRIBUTING.md) · [Changelog](CHANGELOG.md) · [MIT license](LICENSE)
+[Run a simulation](docs/numerical-methods.md#run-a-simulation) · [Toolkit and API examples](docs/toolkit.md) · [Numerical methods](docs/numerical-methods.md) · [Tests](tests/) · [Contributing](CONTRIBUTING.md) · [Changelog](CHANGELOG.md) · [MIT license](LICENSE)

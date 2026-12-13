@@ -4,7 +4,7 @@
 
 Two spherical particle clouds pass close to each other under their mutual gravity. The colors retain the identity of each particle's starting cloud. Watch the circle and square as the bright centers move past one another. The markers follow the centers of mass of **all** the particles of each original group, including those outside the frame.
 
-[![Two Plummer spheres, their projected centroids and the measured three-dimensional separation at closest recorded passage](../examples/encounter/closest.png)](../examples/encounter/encounter.mp4)
+[![The two groups pass each other beside a graph of their three-dimensional separation](../examples/encounter/preview.gif)](https://raw.githubusercontent.com/nimaronaghi/celestial-waltz/main/examples/encounter/encounter.mp4)
 
 | Frame | Code time | Separation in scale radii | Full resolution |
 |---:|---:|---:|---|
@@ -12,7 +12,7 @@ Two spherical particle clouds pass close to each other under their mutual gravit
 | 138 | 11.5 | 1.78952 | [Smallest sampled separation](../examples/encounter/closest.png) |
 | 288 | 24 | 8.09133 | [Final state](../examples/encounter/end.png) |
 
-The image shows the $x,y$ plane. The graph uses the three-dimensional distance $d=\lVert\bar{\mathbf x}_A-\bar{\mathbf x}_B\rVert$. Its faint line shows the complete recorded history and its bright line tracks playback. The video uses all 289 saved positions at 24 frames per second. The [GitHub preview](../examples/encounter/preview.gif) takes every third frame, including the closest sample, then pauses before looping. Time always advances within a run.
+The image shows the $x,y$ plane. The graph uses the three-dimensional distance $d=\lVert\bar{\mathbf x}_A-\bar{\mathbf x}_B\rVert$. Its faint line shows the complete recorded history and its bright line tracks playback. The video uses all 289 saved positions at 24 frames per second. The [GitHub preview](../examples/encounter/preview.gif) takes every third frame, including the closest sample, then pauses before looping. The [wide-screen version](../examples/cluster-passage/README.md) rotates the image 34° clockwise. Its separate [distance table](../examples/cluster-passage/separation.csv) matches every one of the 289 samples in the annotated movie. Both views show the same experiment.
 
 ### A comparison on one count scale
 

@@ -1,10 +1,20 @@
 # A single softening length for a Plummer sphere
 
-[Overview](../README.md) · [Literature](literature/README.md) · [CUDA benchmark](cuda.md) · [Data](../examples/softening/)
+[Overview](../README.md) · [Check the numbers](#check-the-reported-changes-without-a-gpu) · [Reproduce the study](#reproduce-or-extend-the-experiment) · [Literature](literature/README.md) · [CUDA benchmark](cuda.md) · [Data](../examples/softening/)
 
-**How much accuracy in the outskirts can we buy with 5% more mean squared error across the whole sphere?** In this model the answer is a **12.5–13.4% reduction in expected squared acceleration error** in the outer fifth by mass, across five tested particle counts. The corresponding reduction in root mean squared error is about 6.4–7.0%. Every calculation uses one constant softening length for the whole sphere.
+**How much does a small increase in average error help the outskirts?**
+Across five particle counts, allowing up to 5% more expected mean squared
+acceleration error for the sphere reduces that error by **12.5–13.4%**
+in the outer fifth by mass. The corresponding reduction in root mean
+squared error is about 6.4–7.0%. Each calculation uses one softening
+length throughout the sphere.
 
-The tradeoff occurs because the mass average assigns little importance to a weak field. At 65,536 particles the outer 20% of the mass accounts for only **0.19%** of the integrated loss at the global optimum. A decision based on that average alone accepts an outer-shell error **57.7% above its own achievable minimum**. With the 5% budget this penalty falls to 36.5%. Both penalties use the same denominator. The 13.4% reduction instead compares the two settings directly.
+The outer fifth receives 20% of the weight in the average, but its absolute
+acceleration errors are small. At 65,536 particles it accounts for only
+**0.19%** of the integrated loss at the global optimum. Yet its error is
+**57.7% above the minimum achievable in that shell**. With the 5% budget
+this penalty falls to 36.5%. Both penalties use the shell minimum as their
+denominator. The 13.4% reduction compares the two settings directly.
 
 ![Worst regional penalty and paired tests of the 5% budget](../examples/softening/resolution.png)
 
@@ -60,13 +70,13 @@ This gives $S_s=0.00560476$ for the outer fifth and $8/105$ for the whole sphere
 
 ![Absolute error at both softenings and its percentage change at each radius](../examples/softening/profile.png)
 
-Both panels use **three-dimensional** radius. The dotted lines mark the shell boundaries. At $N=65{,}536$ the whole-sphere optimum is $\varepsilon/a=0.05227$ and the 5% budget selects $0.06133$. For the first setting, the local mean squared error drops by a factor of about 910 between the center and $4a$. Panel (b) weights each percentage change equally by eye. Integrating the loss requires the absolute values in panel (a), weighted by the mass at each radius.
+Both panels use **three-dimensional** radius. The dotted lines mark the shell boundaries. At $N=65{,}536$ the whole-sphere optimum is $\varepsilon/a=0.05227$ and the 5% budget selects $0.06133$. For the first setting, the local mean squared error drops by a factor of about 910 between the center and $4a$. Panel (b) shows the percentage change at each radius. To calculate the total change, weight the absolute losses in panel (a) by the mass at each radius and integrate over the full sphere.
 
 In the inner fifth the increase in mean squared error is $1.855\times10^{-5}$, about 130 times the decrease of $1.432\times10^{-7}$ in the outer fifth, in squared acceleration units. Both shells carry equal mass. The calculation includes the 8.69% of the total mass beyond the plotted range, about 43% of the outer fifth.
 
 [Radial data](../examples/softening/radial.csv) · [Vector PDF](../examples/softening/profile.pdf) · [Code](../celestial_waltz/profile.py)
 
-The two curves of local loss cross near $r/a=0.31$ and $1.20$. At the center symmetry forces the mean acceleration to vanish, so the 18% reduction there comes entirely from lower variance. Farther out it increases the bias enough to raise total loss, peaking at about **+9.8%** near $0.645a$. It helps again in the outskirts. A shell average thus conceals opposite changes even within the inner fifth.
+The two curves of local loss cross, and the percentage change passes through zero, near $r/a=0.31$ and $1.20$. At the center symmetry forces the mean acceleration to vanish, so the 18% reduction there comes entirely from lower variance. Farther out, the larger softening increases the bias enough to raise total loss. The percentage increase peaks at about **+9.8%** near $0.645a$. Increasing softening helps again in the outskirts. A shell average thus conceals opposite changes even within the inner fifth.
 
 ### Dependence on the shell boundaries
 
@@ -118,7 +128,7 @@ $$
 
 ## Direct check on the GPU
 
-The [CUDA kernel](../celestial_waltz/gravity.cu) sums physical pair contributions in FP64, without using any of the analytic angular integrals. For each $N$ we draw 512 independent clouds and 128 random probes per shell per cloud. Across the five sizes each run uses **17,163,091,968 probe–source pairs**. Each pair is evaluated at six softenings (the three shell minima, global, 5% and minimax) for **102,978,551,808 force contributions**. Reusing the same coordinates makes comparisons between settings paired.
+The [CUDA kernel](../celestial_waltz/gravity.cu) sums physical pair contributions in FP64, without using any of the analytic angular integrals. For each $N$ we draw 512 independent clouds and 128 random probes per shell per cloud. Across the five sizes each run uses **17,163,091,968 probe–source pairs**. Each pair is evaluated at six softenings (the three shell minima, global, 5% and minimax) for **102,978,551,808 force contributions**. Reusing the same coordinates makes comparisons between settings paired. Only the smooth target field and the selected lengths connect these sums to the predictions.
 
 The first run uses random seed 1729. The following changes are ratios of ensemble means minus one, relative to the global choice. Parentheses are pointwise 95% intervals from 4,096 paired percentile bootstrap resamples. The resampling unit is an entire cloud with all probes and settings. Treating shared probes as independent would understate uncertainty.
 
@@ -152,25 +162,107 @@ At 65,536, the two sample means bracket the 5% threshold. Neither contradicts th
 
 [Second run](../examples/softening/replication/study.json) · [Per-cloud losses](../examples/softening/replication/clouds.csv) · [Predictions and intervals](../examples/softening/replication/comparison.csv) · [Checks using raw draws](../tests/test_study.py)
 
+## Check the reported changes without a GPU
+
+The [first comparison table](../examples/softening/comparison.csv) and
+[replication table](../examples/softening/replication/comparison.csv) store
+changes as fractions. Filter both to `n=65536` and `policy=budget5` to see
+the values in the [overview](../README.md). The `global` region means the
+whole sphere. The `global` policy is the baseline softening length.
+
+The following Python example uses only the standard library. Run it from the
+repository root to reconstruct both estimates from the individual clouds
+for [seed 1729](../examples/softening/clouds.csv) and
+[seed 1730](../examples/softening/replication/clouds.csv). Average the errors
+first, then compare those averages. Averaging individual clouds' percentage
+changes would give a different statistic.
+
+```python
+import csv
+from pathlib import Path
+from statistics import mean
+
+def average_errors(rows, policy):
+    outer, whole = [], []
+    for row in rows:
+        if row["policy"] == policy:
+            a, b, c = (float(row[key]) for key in ("inner", "middle", "outer"))
+            outer.append(c)
+            whole.append(0.2 * a + 0.6 * b + 0.2 * c)
+    return mean(outer), mean(whole)
+
+study = Path("examples/softening")
+for seed, folder in [(1729, study), (1730, study / "replication")]:
+    with (folder / "clouds.csv").open(newline="", encoding="utf-8") as file:
+        rows = [row for row in csv.DictReader(file) if row["n"] == "65536"]
+    baseline = average_errors(rows, "global")
+    alternative = average_errors(rows, "budget5")
+    for region, before, after in zip(("Outer fifth", "Whole sphere"), baseline, alternative):
+        print(seed, region, f"{after / before - 1:+.2%}")
+```
+
+```text
+1729 Outer fifth -13.32%
+1729 Whole sphere +4.77%
+1730 Outer fifth -13.49%
+1730 Whole sphere +5.13%
+```
+
 ## Reproduce or extend the experiment
 
-Use separate empty directories to avoid mixing runs. The theory-only command needs NumPy. The full particle experiment used the CUDA extra and a local RTX 5060 Laptop GPU. A small CPU run exercises the same data pipeline. The quick grid and eight clouds per count are for testing.
+Use an [activated environment](numerical-methods.md#setup) in the repository
+root. Each `softening` run needs a new or empty output directory.
+
+### CPU predictions and a small particle check
 
 ```bash
 python -m pip install -e ".[study,plot]"
 celestial-waltz softening --output results/theory
 celestial-waltz softening --quick --backend cpu --output results/smoke
-celestial-waltz study-figures --study examples/softening --output results/figures
-python -m celestial_waltz.profile --output results/profile
 ```
+
+The default run needs only NumPy to compute predictions for all five particle counts.
+It writes the bias and variance terms (`moments.csv`), chosen lengths
+(`policies.csv`), refinement checks (`refinement.csv`) and settings
+(`study.json`). It does not draw particles.
+
+The quick run uses a coarser grid and eight clouds each at 256 and 1,024
+particles. It adds `clouds.csv` and `comparison.csv` so you can check the
+sampling and analysis steps.
+
+To redraw the published results on the CPU, use the saved study. The
+resolution plot compares predictions with measured changes and needs a
+sampled study. The radial profile uses only the policy table and settings,
+so it also works with `--study results/theory`. See the
+[figure guide](figure-guide.md) for the export formats.
+
+```bash
+celestial-waltz study-figures --study examples/softening --output results/figures
+celestial-waltz profile --study examples/softening --output results/profile
+```
+
+### Full particle check on an NVIDIA GPU
+
+With a [compatible driver](cuda.md#run-and-inspect), run the following
+in a fresh environment. The [first run](../examples/softening/study.json)
+and [replication](../examples/softening/replication/study.json) used an
+RTX 5060 Laptop GPU. Both manifests record source hashes, data digests,
+versions and parameters. The plotting command reads the second run from
+the `replication` subdirectory.
 
 ```bash
 python -m pip install -e ".[cuda,plot]"
 celestial-waltz softening --backend cuda --seed 1729 --realizations 512 --probes 128 --output results/ensemble
 celestial-waltz softening --backend cuda --seed 1730 --realizations 512 --probes 128 --output results/ensemble/replication
-celestial-waltz study-figures --study results/ensemble
+celestial-waltz study-figures --study results/ensemble --output results/ensemble-figures
 ```
 
-[Run metadata](../examples/softening/study.json) records source hashes, data digests, versions and parameters. For a new $N$, compute each shell loss as `bias2 + variance / N` in [moments.csv](../examples/softening/moments.csv), or call `integrate(grid(256), order=64)` and `policies(risk, n)`. Check the search range and quadrature again outside the tested domain.
+### Other particle counts
+
+For a new $N$, use the [saved coefficients](../examples/softening/moments.csv)
+to compute each shell's loss as `bias2 + variance / N`. To repeat the search
+in Python, pass the result of `integrate(grid(256), order=64)` to
+`policies(risk, n)` as `risk`. Check the search range and quadrature again
+outside the tested domain.
 
 **Scope.** The bias–variance tradeoff and radius-dependent accuracy are established in [prior work](literature/softening.md). This study quantifies a particular decision rule, its cost, and its sensitivity in a fixed-count model. Tests of relaxation, equilibrium or galaxy evolution require time integration, timestep refinement and more observables. The [dynamics review](literature/dynamics.md) outlines those checks.
