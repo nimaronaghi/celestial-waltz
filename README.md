@@ -1,10 +1,21 @@
 # Celestial Waltz
 
 Celestial Waltz simulates how particles move under gravity. A Python N-body
-solver tracks their orbits, and a CUDA C++ kernel evaluates gravitational
-forces on the GPU. The experiments use exact orbits, a known gravitational
-field and a double-precision CPU reference to measure errors from time
-integration, particle sampling and rounding.
+solver tracks their orbits, and a CUDA C++ kernel computes gravitational
+forces on the GPU.
+
+[![Two simulated star clusters, one blue and one gold, approach, overlap and separate. A fixed scale bar and simulation clock mark the passage.](examples/cluster-passage/preview.webp)](examples/cluster-passage/passage.mp4?raw=1)
+
+**Two clusters, 16,384 particles.** Each color follows the particles of one
+cluster through the encounter. At `t = 11.5`, their centers of mass reach
+the smallest recorded separation, 1.79 scale radii. The bar spans two
+scale radii. Time is in simulation units.
+
+[Watch the 12-second movie (MP4)](examples/cluster-passage/passage.mp4?raw=1) · [Three snapshots and the simulation setup](examples/cluster-passage/README.md) · [Frame data](examples/cluster-passage/separation.csv)
+
+The experiments below use a known gravitational field, an exact orbit and
+a double-precision CPU reference to measure how sampling, time integration
+and rounding affect the results.
 
 [One-page overview (PDF)](docs/Celestial-Waltz.pdf) · [Quick start](#quick-start) · [Literature review](docs/literature/README.md)
 
