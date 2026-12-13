@@ -4,6 +4,7 @@
 *.pdf binary
 *.mp4 binary
 *.gif binary
+*.npz binary
 # Experiment tables and manifests must retain the exact bytes that were hashed.
 examples/** -text whitespace=cr-at-eol
 # Matplotlib vector exports are generated artifacts, with path-format whitespace.

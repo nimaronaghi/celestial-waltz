@@ -5,7 +5,14 @@
 - Add a two-cloud encounter movie and time series. Reproduce the same
   leapfrog calculation on NumPy or CUDA, and compare a second timestep
   at identical epochs. Render a movie with the optional `film` extra.
-- Check trajectory, rendering and conservation diagnostics in CI.
+- Test a third timestep, extend the encounter to time 150 and compare
+  two center definitions. Add 24 smaller encounters and eight isolated controls.
+- Replay the encounter with four CUDA force modes at fixed host precision.
+  Compare matched particles and publish the displacement history.
+- Check three complete particle snapshots, rendering and conservation
+  diagnostics on CPU in CI. Verify GPU trajectories locally.
+- Document the timing shift at the largest benchmark size and report
+  static force errors relative to the RMS field strength.
 
 ## 0.3.0 — Plummer force resolution and CUDA gravity
 

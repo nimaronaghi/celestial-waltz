@@ -1,6 +1,7 @@
 """Command-line entry point for reproducible simulations and validation."""
 
 import argparse
+from importlib import import_module
 import json
 import platform
 import sys
@@ -10,21 +11,30 @@ from pathlib import Path
 from . import __version__, BarnesHutSimulation
 
 
+# Import optional dependencies only after the user selects a command.
+EXPERIMENTS = {
+    "encounter": ("encounter", "Evolve two Plummer groups [study or cuda]"),
+    "film": ("film", "Render a measured encounter as MP4, GIF and stills [film]"),
+    "passage": ("passage", "Check a third timestep and extend a refined encounter [study or cuda]"),
+    "passage-figure": ("passage_figure", "Plot separation and trajectory differences [study,plot]"),
+    "sensitivity": ("sensitivity", "Compare encounter seeds, counts and isolated controls [study or cuda]"),
+    "trajectory-precision": ("trajectory_precision", "Change force precision in a CUDA replay [cuda]"),
+    "softening": ("study", "Predict and sample Plummer force errors [study]"),
+    "cuda-benchmark": ("cuda_benchmark", "Time tiled direct gravity [cuda]"),
+    "study-figures": ("study_figures", "Plot saved force-resolution and CUDA data [plot]"),
+}
+
+
 def main(argv=None):
     argv = list(sys.argv[1:] if argv is None else argv)
     if argv and argv[0] == "benchmark":
         from benchmark import main as benchmark_main
         return benchmark_main(argv[1:])
     parser = argparse.ArgumentParser(description="Celestial Waltz: reproducible N-body experiments")
-    if argv and argv[0] in ("softening", "cuda-benchmark", "study-figures"):
+    if argv and argv[0] in EXPERIMENTS:
         try:
-            if argv[0] == "softening":
-                from .study import main as run
-            elif argv[0] == "cuda-benchmark":
-                from .cuda_benchmark import main as run
-            else:
-                from .study_figures import main as run
-            return run(argv[1:])
+            module, _ = EXPERIMENTS[argv[0]]
+            return import_module("." + module, __package__).main(argv[1:]) or 0
         except (ValueError, OSError, ImportError, RuntimeError, ArithmeticError) as exc:
             parser.exit(2, f"error: {exc}\n")
     parser.add_argument("--version", action="version", version=__version__)
@@ -49,11 +59,17 @@ def main(argv=None):
     figures.add_argument("--benchmark", type=Path, help="Directory with saved benchmark data")
     figures.add_argument("--output", type=Path, help="Optional export root; defaults to the source directories")
     commands.add_parser("benchmark", help="Measure force accuracy and runtime; use benchmark --help")
-    commands.add_parser("softening", help="Predict and sample Plummer force errors [study]")
-    commands.add_parser("cuda-benchmark", help="Time tiled direct gravity [cuda]")
-    commands.add_parser("study-figures", help="Plot saved force-resolution and CUDA data [plot]")
+    for name, (_, help_text) in EXPERIMENTS.items():
+        commands.add_parser(name, help=help_text)
+    profile = commands.add_parser("profile", help="Plot local force errors by radius [study,plot]")
+    profile.add_argument("--study", type=Path, default=Path("examples/softening"))
+    profile.add_argument("--output", type=Path, default=Path("results/profile"))
     args = parser.parse_args(argv)
     try:
+        if args.command == "profile":
+            from .profile import profile as plot_profile
+            plot_profile(args.study, args.output)
+            return 0
         if args.command == "figures":
             if args.validation is None and args.benchmark is None:
                 parser.error("figures requires --validation and/or --benchmark")

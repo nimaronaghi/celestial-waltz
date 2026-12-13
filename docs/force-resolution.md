@@ -43,6 +43,19 @@ The final two columns compare the 5% setting with the global optimum. A positive
 
 Minimax goes further. At the largest $N$ it lowers the worst excess to 21.2% while increasing global MISE by 19.9%. The relevant choice depends on the scientific target. Use the global optimum if whole-sphere MISE is the only objective.
 
+### How large is the error compared with gravity?
+
+At 65,536 particles the 13.44% reduction in outer mean squared error takes the **RMS error from 1.38% to 1.28% of the outer shell's RMS acceleration**. Across the whole sphere the corresponding ratio rises from **3.83% to 3.92%**. This normalization gives the accuracy change a physical scale while retaining the same loss function.
+
+For a region $s$ between enclosed mass fractions $u_0$ and $u_1$, set $y=F(r)^{1/3}$. Then $\lVert\mathbf g\rVert=y(1-y^2)$ and $dF=3y^2\,dy$. The mean squared exact field is
+
+$$
+S_s=\frac{3}{u_1-u_0}
+\left[\frac{y^5}{5}-\frac{2y^7}{7}+\frac{y^9}{9}\right]_{u_0^{1/3}}^{u_1^{1/3}}.
+$$
+
+This gives $S_s=0.00560476$ for the outer fifth and $8/105$ for the whole sphere. The percentages use $\sqrt{L_s/S_s}$, taking the two averages separately before division. A pointwise relative error would weight weak-field probes differently. [Recalculate the ratios from the saved predictions](../tests/test_reported_scales.py)
+
 ### Where the change happens
 
 ![Particle projection and local error change in the 65,536-source model](../examples/softening/profile.png)
@@ -101,7 +114,7 @@ $$
 
 ## Direct check on the GPU
 
-The [CUDA kernel](../celestial_waltz/gravity.cu) sums physical pair contributions in FP64, without using any of the analytic angular integrals. For each $N$ we draw 512 independent clouds and 128 random probes per shell per cloud. Six settings share those coordinates, including separate shell minima, global, 5% and minimax. This gives **102,978,551,808 directed interactions**. Only the continuum target and chosen lengths connect this calculation to the predictions.
+The [CUDA kernel](../celestial_waltz/gravity.cu) sums physical pair contributions in FP64, without using any of the analytic angular integrals. For each $N$ we draw 512 independent clouds and 128 random probes per shell per cloud. Across the five sizes this yields **17,163,091,968 probe–source pairs**. Each pair is evaluated at six softenings (the three shell minima, global, 5% and minimax) for **102,978,551,808 force contributions**. Reusing the same coordinates makes comparisons between settings paired.
 
 The following changes are ratios of ensemble means minus one, relative to the global choice. Parentheses are pointwise 95% intervals from 4,096 paired percentile bootstrap resamples. The resampling unit is an entire cloud with all probes and settings. Treating shared probes as independent would understate uncertainty.
 
@@ -113,7 +126,7 @@ The following changes are ratios of ensemble means minus one, relative to the gl
 | 16,384 | −13.43% (−13.71, −13.15) | +4.86% (4.46, 5.23) |
 | 65,536 | −13.32% (−13.55, −13.10) | +4.77% (4.41, 5.14) |
 
-All five outer reductions cover their predictions. Across all six settings and four reported regions including the whole sphere, all 120 absolute sample means lie within 1.93 estimated standard errors of their predictions. Paired changes are a stricter test. **12 of 100** non-baseline intervals miss the predicted change, including the global 5% comparisons at 1,024 and 4,096. These intervals share draws and have no simultaneous coverage guarantee. The comparisons are evidence about this run, not a calibration of bootstrap coverage.
+All five outer intervals in this table contain their predictions. Across all six settings and four reported regions including the whole sphere, all 120 absolute sample means lie within 1.93 estimated standard errors of their predictions. Paired changes are a stricter test. **12 of 100** non-baseline intervals miss the predicted change, with seven misses at 1,024, four at 4,096 and one at 16,384. These include the whole-sphere 5% comparisons at 1,024 and 4,096. Intervals at a given size share draws, so misses can cluster. They have no simultaneous coverage guarantee. Independent replications would help distinguish sampling variation from systematic disagreement.
 
 The budget applies to the ratio of **expected** losses. Of 2,560 paired clouds, all showed lower measured outer loss, yet only 1,186 met the 5% threshold on their own measured global loss. The sample at 4,096 also illustrates how even the finite ensemble can exceed 5%. The [raw cloud table](../examples/softening/clouds.csv) preserves those fluctuations.
 

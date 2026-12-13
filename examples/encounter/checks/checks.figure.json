@@ -1,0 +1,47 @@
+{
+  "schema_version": 1,
+  "package_version": "0.3.0",
+  "python_version": "3.12.14",
+  "matplotlib_version": "3.11.2",
+  "style": "celestial-waltz research house style",
+  "font": "STIXGeneral",
+  "math_font": "STIX",
+  "base_font_pt": 8,
+  "axes_label_font_pt": 9,
+  "width_mm": 183.0,
+  "height_mm": 89.0,
+  "png_dpi": 600,
+  "formats": [
+    "pdf",
+    "svg",
+    "png"
+  ],
+  "caption": "Left, distances between the original groups at the movie timestep. The inner estimate repeatedly trims each group to its central tenth. Right, RMS 3D position differences for matched particles. The two upper curves compare successive FP64 timesteps. The three lower curves vary the force calculation against FP64 at fixed h with FP64 state updates. Kahan and mixed nearly coincide. Zero initial differences are omitted on the log scale.",
+  "sources": [
+    {
+      "file": "passage.json",
+      "sha256": "c34dedd6cc9142c31cb9e6a4e062d562c0a2f580b4d1dba851a0948dd33d347c"
+    },
+    {
+      "file": "passage.csv",
+      "sha256": "9604991c5b09e0ed0ac75a6773df9384e14d6ffbc9c10dd1711d20c4c545a5fc"
+    },
+    {
+      "file": "trajectory-precision.json",
+      "sha256": "34e4957be9c0e047269874607addbf6a3e4ecb8408725e9d8b85dcf6e087469b"
+    },
+    {
+      "file": "trajectory-precision.csv",
+      "sha256": "90e0ba99e8d8d0b14020b6e4fa30fbec19d0d86d798025c8156f017706eb8166"
+    },
+    {
+      "file": "convergence.csv",
+      "sha256": "814f8ef1f7038aba2711df30a8ff18d24a9f3bef8bc43a49507b70595a919f09"
+    }
+  ],
+  "style_source_sha256": "5b071019823e03a7ccfe2dde242a84fac19c71794c4beb8107c6282dea612d12",
+  "figure_metadata": {
+    "title": "A two-cloud passage and its numerical sensitivity",
+    "renderer_sha256": "c9ff2a26640e26b08c6e4fa11ddaa57a23c8f8230464800c946f621eafec648d"
+  }
+}

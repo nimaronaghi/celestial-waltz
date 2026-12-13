@@ -1,0 +1,34 @@
+{
+  "package": "0.3.0",
+  "python": "3.12.14",
+  "platform": "Windows-11-10.0.26300-SP0",
+  "numpy": "2.5.5",
+  "source_sha256": {
+    "passage.py": "01d11f93ef12c2dc1f6958726ea995c6e1fd8da8a21016c7dcf69f4756a9e2d2",
+    "encounter.py": "accbc2d29f6515de19e2731763021ab39e6d75cf48404734eace0cd4d8cb5c0d",
+    "fields.py": "7f30fb01efec64f057c1b60cf8bc2e33c461adbbf625a5fb31f3b1c027c050a5",
+    "gravity.cu": "b4fffda4effe7da9aa7b5ba0ad61b9f8cfe703e604c1be865d0c3c4e1a5ab629",
+    "study.py": "22596c144ec478ae1e86c1bec0ade2687ff43c946837c8e9ec12c3c0172b152f",
+    "nbody.py": "f1d81f45825781f7041e11e4fcb4daad6fdaa460957483372b601c37059f8a13"
+  },
+  "cupy": "14.2.0",
+  "gpu": "NVIDIA GeForce RTX 5060 Laptop GPU",
+  "compute_capability": "120",
+  "driver_api": 13040,
+  "runtime": 12090,
+  "backend": "cuda",
+  "until": 150,
+  "input_sha256": "029d7c345b149ce7412773edde6e274df1b628d6cc43e723f4d5f63d795782be",
+  "saved_frames": [
+    0,
+    138,
+    288
+  ],
+  "sha256": {
+    "convergence.csv": "814f8ef1f7038aba2711df30a8ff18d24a9f3bef8bc43a49507b70595a919f09",
+    "frame-000.npz": "514e75636904e414ebf278377f934d760ac97cfebbc79855f1f3c0fffe9f93b2",
+    "frame-138.npz": "288ebd3b3603f9eefaf6913fb950bb963d077392bace564a8bb368f4c804df51",
+    "frame-288.npz": "ed81eef0aeed16b63bedb6053605720a2f731796881274f9b20e97c54966421b",
+    "passage.csv": "9604991c5b09e0ed0ac75a6773df9384e14d6ffbc9c10dd1711d20c4c545a5fc"
+  }
+}

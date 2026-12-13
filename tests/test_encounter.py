@@ -152,7 +152,7 @@ class TestEncounter(unittest.TestCase):
 
 @unittest.skipIf(np is None, "NumPy is optional")
 class TestCudaEncounter(unittest.TestCase):
-    def test_potential_including_partial_block(self):
+    def setUp(self):
         try:
             import cupy as cp
         except (ImportError, OSError) as error:
@@ -162,6 +162,16 @@ class TestCudaEncounter(unittest.TestCase):
                 self.skipTest("no CUDA device")
         except cp.cuda.runtime.CUDARuntimeError as error:
             self.skipTest(f"CUDA runtime unavailable: {error}")
+
+    def test_matched_2048_particle_trajectory(self):
+        initial = encounter.initial_state(1024, 2718)
+        cpu = encounter.evolve(initial, "cpu", 3, 4)
+        gpu = encounter.evolve(initial, "cuda", 3, 4)
+        for (x, v), (gx, gv) in zip(cpu, gpu, strict=True):
+            np.testing.assert_allclose(gx, x, rtol=1e-13, atol=1e-13)
+            np.testing.assert_allclose(gv, v, rtol=1e-13, atol=1e-13)
+
+    def test_potential_including_partial_block(self):
         rng = np.random.default_rng(27)
         x = rng.normal(size=(129, 3))
         x[-1] = x[0]

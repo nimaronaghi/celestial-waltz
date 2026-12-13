@@ -5,10 +5,9 @@
 [![CUDA C++](https://img.shields.io/badge/CUDA-C%2B%2B-38744b)](celestial_waltz/gravity.cu)
 [![MIT license](https://img.shields.io/badge/license-MIT-526274)](LICENSE)
 
-**A gravitational N-body simulator with a numerical check behind every frame.**
-Celestial Waltz uses Python and CUDA C++ to follow thousands of interacting
-particles, measure errors against known solutions and test where GPU
-acceleration pays off.
+**A gravitational N-body simulator built with Python and CUDA C++.**
+Follow two clusters through a close passage, then check how much their
+motion changes when you adjust the timestep or the GPU arithmetic.
 
 [One-page overview (PDF)](docs/Celestial-Waltz.pdf) · [Simulation walkthrough](docs/encounter.md) · [Research](docs/force-resolution.md) · [GPU benchmarks](docs/cuda.md) · [Quick start](#quick-start)
 
@@ -21,33 +20,48 @@ particles that leave the picture.
 
 [Watch the 1080p movie](https://raw.githubusercontent.com/nimaronaghi/celestial-waltz/main/examples/encounter/encounter.mp4) · [Start](examples/encounter/start.png) · [Closest sample](examples/encounter/closest.png) · [End](examples/encounter/end.png) · [Frame data](examples/encounter/diagnostics.csv)
 
-## How reliable is the motion?
+## How much does the timestep change the movie?
 
 The clouds approach from 10.53 scale radii apart to a sampled minimum of
-**1.79**, then separate to **8.09**. Halving the timestep placed the closest
-sample at the same time and reduced peak sampled energy error by a factor
-of four. The centroid distances from the two runs differed by less than
-0.00016 scale radii at every recorded frame.
+**1.79**, then separate to **8.09** by the end of the movie. Halving the
+timestep reduced peak sampled energy error by a factor of four. The two
+measurements of center separation differed by less than 0.00016 scale
+radii at every frame.
 
-This is an idealized encounter over 24 simulation time units. Whether the
-clusters eventually merge is an open question for this run.
+**What happens after the movie?** The groups turn back. At time 122, their
+inner regions pass within one scale radius of each other again, while the
+centers of all the original particles are still about eight radii apart.
+The distant particles change what “separation” means.
+
+[Follow the encounter to time 150](docs/encounter.md#beyond-the-film) · [Inspect the particles from three frames](examples/encounter/checks/)
 
 | Implementation | How it is checked |
 |---|---|
-| [Leapfrog evolution](celestial_waltz/encounter.py) with GPU forces and CPU state updates | [Paired timesteps](docs/encounter.md#numerical-checks), a softened circular orbit and a separate direct solver |
+| [Leapfrog evolution](celestial_waltz/encounter.py) with GPU forces and CPU state updates | [Three timesteps](docs/encounter.md#numerical-checks), a softened circular orbit and an independent direct solver |
 | [CUDA C++ kernel](celestial_waltz/gravity.cu) with shared-memory tiles and four precision modes | [All-target comparison](examples/cuda/accuracy.csv) against blocked NumPy FP64 |
 | [CPU simulator](nbody.py) with direct gravity, Barnes–Hut, leapfrog and RK4 | [Analytic orbits, symmetry, conservation and convergence tests](docs/physics-verification.md) |
 | [Rendering pipeline](celestial_waltz/film.py) with a fixed camera and data overlays | [Checksums, centroid reconstruction and frame decoding](tests/test_film.py) |
 
 ## GPU performance and precision
 
+**Does more accurate summation change the motion?** Four replays of the
+16,384-particle encounter vary only how the GPU computes forces.
+Compensated summation brought the final particle positions **6.36×
+closer** to the double-precision replay than ordinary single precision did,
+measured by root mean square distance. In this run, halving the timestep
+changed positions about 102 times more than switching from double to
+ordinary single precision for forces.
+
+[Trajectory comparison](docs/encounter.md#how-much-does-gpu-precision-matter) · [All four replays](examples/encounter/checks/trajectory-precision.csv)
+
 The direct kernel loads 128 source particles at a time. Each thread sums
 one target's acceleration without materializing an entire matrix of pairs.
 At 32,768 particles the FP32 input and output arrays occupy **1.25 MiB**.
 A displacement tensor alone would take **12 GiB**.
 
-On an RTX 5060 Laptop GPU, compensated FP32 summation reduced relative force
-error by a factor of **54.9** at **1.64×** the kernel time on that snapshot.
+On a separate 16,384-particle benchmark on an RTX 5060 Laptop GPU,
+compensated FP32 summation reduced relative force error by a factor of
+**36.1** at **1.45×** the median kernel time.
 At 4,096 particles, an FP64 force call including transfers took **4.15 ms**
 versus **421.80 ms** for this project's blocked NumPy FP64 implementation.
 These medians measure force calls. A complete simulation also pays for
@@ -55,8 +69,9 @@ integration, diagnostics and storage.
 
 ![Performance and agreement with the CPU reference across four CUDA modes](examples/cuda/precision.png)
 
-The bars span the middle half of nine timed repeats. Variability was largest
-at 32,768 particles. Each size uses one shared snapshot.
+The bars span the middle half of nine timed repeats on one snapshot per size.
+At 32,768 particles, [timings shifted sharply during the run](docs/cuda.md#timing-shift-within-the-largest-fixture).
+That point cannot establish how performance scales with size.
 
 [Measurement protocol](docs/cuda.md) · [Raw timings](examples/cuda/timings.csv) · [GPU literature](docs/literature/gpu.md)
 
@@ -79,8 +94,8 @@ varies with radius, as the curve above shows.
 | Outer-fifth mean squared error | −13.44% | −13.32% |
 | Whole-sphere mean squared error | +4.88% | +4.77% |
 
-The full calculation spans 2,560 independent clouds and 102.98 billion
-probe–source interactions. Individual realizations can exceed the 5%
+The full calculation spans 2,560 independent clouds and 17.16 billion
+probe–source pairs evaluated at six softening lengths. Individual realizations can exceed the 5%
 budget. The experiment concerns field recovery at one instant.
 
 [Derivation and uncertainty](docs/force-resolution.md) · [Raw measurements](examples/softening/clouds.csv) · [Three-part literature review](docs/literature/README.md)
@@ -97,12 +112,12 @@ celestial-waltz validate --output results/two-body
 
 **Make a small movie on CPU.** These commands simulate 64 particles per
 cloud, repeat at half the step and render a video, GIF and three stills.
-Choose fresh directories for new runs.
+This smaller run gives different trajectories. Choose fresh directories.
 
 ```bash
 python -m pip install -e ".[film]"
-python -m celestial_waltz.encounter --count 64 --refine --output results/small
-python -m celestial_waltz.film --input results/small --output results/small-film
+celestial-waltz encounter --count 64 --refine --output results/small
+celestial-waltz film --input results/small --output results/small-film
 ```
 
 **Reproduce the GPU results.** Install `.[cuda,film]` on a compatible NVIDIA

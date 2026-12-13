@@ -18,7 +18,30 @@ The image shows the $x,y$ plane. The graph uses the three-dimensional distance $
 
 The two groups approach, overlap in projection and separate again over the interval shown. The calculation tracks a fixed membership for each group. A particle can travel with the opposite group and still contribute to its original centroid. Centroid separation alone cannot tell us whether the two cores will eventually merge or which particles remain bound.
 
-This is one seeded dynamical illustration in dimensionless units. A controlled comparison of structural changes would need isolated runs, more realizations and resolution tests. The [static force study](force-resolution.md) measures an independent quantity using a different ensemble. Its 5% budget does not apply to this film. See the [dynamics review](literature/dynamics.md) for the distinction.
+This film is one realization in dimensionless units. A [smaller ensemble with isolated controls](#sensitivity-to-the-initial-sample) tests how much the outcome depends on the initial draw. The [static force study](force-resolution.md) measures an independent quantity using a different ensemble. Its 5% budget does not apply to this film. See the [dynamics review](literature/dynamics.md) for the distinction.
+
+## Beyond the film
+
+**The groups turn back.** We extended the same initial state to $t=150$ with two timesteps, measuring separation at every movie epoch through $t=24$ and once per time unit thereafter. Both runs put the largest sampled separation of the original groups at **time 77**, about $16.42a$ apart. Their inner regions turn back earlier, at **time 68**.
+
+![Separation of the original groups and their inner regions through time 150, alongside RMS particle offsets over the movie](../examples/encounter/checks/checks.png)
+
+[Distance and energy history](../examples/encounter/checks/passage.csv) · [Vector figure](../examples/encounter/checks/checks.pdf) · [Figure caption](../examples/encounter/checks/checks.caption.txt)
+
+**Why extend the run?** As a rough check, approximate each group by a unit point mass. The orbital energy per unit reduced mass would be $v_{\rm rel}^2/2-2/d$. The group means of the [initial velocities](../examples/encounter/checks/frame-000.npz) give $+0.1143$ in code units. The [velocities at time 24](../examples/encounter/checks/frame-288.npz) give $-0.1552$. The sign change suggests looking for a return. The two clouds exchange energy internally and shed particles. This point-mass diagnostic cannot prove capture.
+
+**Where is the center?** The film uses the mean of every position with the same original tag. To reduce the influence of distant debris, a second estimate repeatedly finds the mean and keeps the nearest 80% of the remaining group until 819 particles remain. Membership is recalculated from scratch at each output. This adapts the [shrinking-sphere approach of Power et al. (2003, §2.4)](https://arxiv.org/pdf/astro-ph/0201544#page=6) by trimming on particle count. It estimates an inner center without a binding-energy cut.
+
+At frame 138 the inner centers are **1.606** scale radii apart while the full centroids are **1.790** apart. At the end of the film those distances are **8.136** and **8.091**. A difference between these measures is expected when the mass distribution is asymmetric. The inner estimate can also fluctuate as particles enter or leave the retained subset.
+
+| Time | Full group, $h$ | Full group, $h/2$ | Inner estimate, $h$ | Inner estimate, $h/2$ |
+|---:|---:|---:|---:|---:|
+| 68 | 16.201 | 16.199 | 15.111 | 15.117 |
+| 77 | 16.423 | 16.421 | 14.792 | 14.792 |
+| 122 | 7.994 | 7.998 | 0.697 | 0.703 |
+| 150 | 10.396 | 10.413 | 0.136 | 0.272 |
+
+By time 122 the inner estimates pass within one scale radius of each other again. During the last 11 samples they stay within one scale radius at **both** timesteps, even though the full centroids are nearly ten or more scale radii apart. This is the strongest reason to distinguish the two observables. The two timestep estimates of the inner separation differ by as much as $0.286a$ over the full run. The late behavior suggests strong mixing near the center. Establishing a permanent merger would require identifying bound material and following the system longer.
 
 ## From initial conditions to movie frames
 
@@ -28,7 +51,7 @@ This is one seeded dynamical illustration in dimensionless units. A controlled c
 4. Use kick–drift–kick leapfrog with $h=1/48$. The CPU updates positions and velocities in FP64. Each drift supplies fresh source and target coordinates to the [tiled CUDA acceleration kernel](../celestial_waltz/gravity.cu). A second CUDA kernel evaluates the pair potential for diagnostics at recorded times. Positions and accelerations cross the host/device boundary. The [standalone kernel timings](cuda.md) cannot be used as movie production times.
 5. Save the initial state and every fourth full step. Rerun at $h/2$, recording every eighth step. Compare matching times without interpolation. The movie always shows the original step size.
 
-The [renderer](../celestial_waltz/film.py) uses a fixed camera at 78 pixels per scale radius on a 1,320 by 1,080 pixel field. Each point deposits its weight into four neighboring pixels. Gaussian smoothing at three display scales and a fixed nonlinear intensity map let us see faint particles and bright cores together. The two colors are display choices, with no physical luminosity or temperature calibration. The model has no walls at the edge of the picture.
+The [renderer](../celestial_waltz/film.py) uses a fixed camera at 78 pixels per scale radius on a 1,320 by 1,080 pixel field. Each point deposits its weight into four neighboring pixels. Gaussian smoothing at three display scales and a fixed nonlinear intensity map let us see faint particles and bright cores together. The colors saturate and have different brightness responses. Compare positions and measured distances, not intensities. There is no luminosity or temperature calibration. Particles can cross the edge of the picture.
 
 ## Numerical checks
 
@@ -47,9 +70,52 @@ $$
 | Maximum absolute momentum drift | $5.67\times10^{-15}$ | $6.34\times10^{-15}$ |
 | Maximum absolute angular momentum drift | $1.58\times10^{-14}$ | $1.98\times10^{-14}$ |
 
-Halving the step reduces the largest sampled relative energy error by a factor of 4.00. The two centroid separations differ by at most $1.514\times10^{-4}a$. The largest RMS position difference across matched particles is $9.06\times10^{-4}a$. The agreement is specific to the sampling cadence, this time interval and this initial state. The continuous minimum may fall between samples. Neither run is an exact solution.
+Halving the step reduces the largest sampled relative energy error by a factor of 4.00. The two centroid separations differ by at most $1.5131\times10^{-4}a$ after rounding. The largest root mean square (RMS) position difference across matched particles is $9.06\times10^{-4}a$. The agreement is specific to the sampling cadence, this time interval and this initial state. The continuous minimum may fall between samples. Neither run is an exact solution.
 
 **Reading the data.** Each [CSV row](../examples/encounter/diagnostics.csv) contains the time, both centroids, instantaneous separation, kinetic and potential energies, total energy and conservation checks. The relative energy error is $\lvert E(t)-E(0)\rvert/\lvert E(0)\rvert$. Drift columns store norms of differences from the initial vectors in code units. The `fine_` columns use the smaller step. The final two columns compare the two runs. [Tests](../tests/test_encounter.py) compare a smaller encounter to the original direct integrator and a softened binary to a known orbit.
+
+### Does the trajectory converge?
+
+To test position convergence independently of energy, a third run uses $h/4=1/192$ through time 24. For each pair of runs, take the RMS of the 3D distances between particles with the same index. Call this $D(h,h/2)$. A second-order method should give $p=\log_2[D(h,h/2)/D(h/2,h/4)]$ near two when the leading discretization term dominates.
+
+| Time | $D(h,h/2)/a$ | $D(h/2,h/4)/a$ | Observed $p$ |
+|---:|---:|---:|---:|
+| 4 | $5.519\times10^{-5}$ | $1.379\times10^{-5}$ | 2.0004 |
+| 11.5 | $2.052\times10^{-4}$ | $5.128\times10^{-5}$ | 2.0003 |
+| 24 | $9.060\times10^{-4}$ | $2.258\times10^{-4}$ | 2.0043 |
+
+The order ranges from 2.0003 to 2.0043 over the 288 nonzero times. Individual differences grow during the movie. At the final frame the median particle offset between the first two steps is $3.94\times10^{-4}a$ and the 95th percentile is $1.46\times10^{-3}a$. These are percentiles across particles, not confidence limits. [All matched samples](../examples/encounter/checks/convergence.csv) · [Integrator and center estimates](../celestial_waltz/passage.py)
+
+## How much does GPU precision matter?
+
+The [replay experiment](../celestial_waltz/trajectory_precision.py) compares the same particles at the same times, starting from the same FP64 initial state. Each mode evolves along its own trajectory. Only the force calculation varies. Positions, velocities and both kicks remain in FP64. The reference is the movie trajectory at $h=1/48$. Repeating the FP64 calculation on the same GPU reproduced all 289 saved position arrays exactly.
+
+| Force calculation | RMS displacement at $t=24$, in $a$ | Largest individual displacement there, in $a$ |
+|---|---:|---:|
+| FP32 | $8.919\times10^{-6}$ | $2.217\times10^{-4}$ |
+| FP32 with Kahan summation | $1.403\times10^{-6}$ | $3.077\times10^{-5}$ |
+| FP32 pairs, FP64 sums | $1.417\times10^{-6}$ | $3.733\times10^{-5}$ |
+| FP64 replay | 0 | 0 |
+
+At the last frame, compensation reduced the RMS difference from FP64 by a factor of **6.36**. The mixed and compensated trajectories are similarly close to the reference. In comparison, halving the step in FP64 gave an RMS shift **101.6 times** the plain FP32 shift. For this observable and time interval, the timestep has the larger effect. This comparison gives no universal precision threshold or long-term error bound.
+
+[Every epoch](../examples/encounter/checks/trajectory-precision.csv) · [Precision settings](../examples/encounter/checks/trajectory-precision.json) · [Separate timing benchmark](cuda.md)
+
+## Sensitivity to the initial sample
+
+The [sensitivity experiment](../celestial_waltz/sensitivity.py) repeats the first 24 units at $h=1/48$ with eight seed pairs (2718/2719 through 2732/2733). Each pair is used in all three configurations. Changing particle count redraws the finite cloud. At fixed count, changing softening preserves every initial coordinate and velocity.
+
+| Particles per group | $\varepsilon/a$ | Median minimum separation | Range across eight runs | Median separation at $t=24$ |
+|---:|---:|---:|---:|---:|
+| 1,024 | 0.08 | 1.780 | 1.728 to 1.908 | 8.259 |
+| 2,048 | 0.08 | 1.767 | 1.676 to 1.892 | 8.194 |
+| 1,024 | 0.12 | 1.795 | 1.745 to 1.926 | 8.349 |
+
+All distances use the original groups' 3D centroids in units of $a$. Increasing softening at 1,024 raised the sampled minimum in all eight pairs. The median paired increase was $0.0150a$. The range across different seeds is much wider. These smaller runs illustrate sensitivity and do not estimate the uncertainty of the 8,192-per-group result.
+
+**An isolated control.** At 1,024 and $\varepsilon=0.08a$, evolve group A alone from the identical state. Measure $R_{50}$ as the median 3D distance to that group's own centroid. At $t=24$, this radius was larger with the companion in all eight comparisons. The median of $R_{50,\rm encounter}/R_{50,\rm isolated}-1$ was **58.9%**, with a range of 40.8% to 62.7%. This measure includes debris and any particles that changed hosts. It cannot establish the size of a gravitationally bound remnant.
+
+[24 encounters and eight controls](../examples/encounter/checks/sensitivity.csv) · [Seeds and parameters](../examples/encounter/checks/sensitivity.json)
 
 ## Reproduction
 
@@ -57,16 +123,27 @@ From an activated Python environment in the checkout, use fresh output directori
 
 ```bash
 python -m pip install -e ".[film]"
-python -m celestial_waltz.encounter --backend cpu --count 64 --refine --output results/small
-python -m celestial_waltz.film --input results/small --output results/small-film
+celestial-waltz encounter --backend cpu --count 64 --refine --output results/small
+celestial-waltz film --input results/small --output results/small-film
 ```
 
 To reproduce the published configuration on a compatible NVIDIA GPU, use the following commands. The original run used an RTX 5060 Laptop GPU. The renderer can also run on a CPU-only machine with the saved simulation directory.
 
 ```bash
 python -m pip install -e ".[cuda,film]"
-python -m celestial_waltz.encounter --backend cuda --count 8192 --seed 2718 --intervals 288 --substeps 4 --refine --output results/encounter
-python -m celestial_waltz.film --input results/encounter --output results/film
+celestial-waltz encounter --backend cuda --count 8192 --seed 2718 --intervals 288 --substeps 4 --refine --output results/encounter
+celestial-waltz film --input results/encounter --output results/film
+celestial-waltz trajectory-precision --input results/encounter --output results/trajectory-precision
+celestial-waltz passage --input results/encounter --backend cuda --until 150 --output results/passage
+celestial-waltz sensitivity --backend cuda --output results/sensitivity
 ```
 
-The simulation writes `positions.npy`, `diagnostics.csv` and `run.json`. The full 108 MiB position array stays local. Its digest is recorded alongside the initial state hash, solver hashes and environment. Reproduction on other hardware may differ in floating-point details. Before rendering, the code checks the saved measurement hashes and independently reconstructs both centroids and separations from the particles. The [film manifest](../examples/encounter/film.json) records media hashes, software versions and still indices. The [media tests](../tests/test_film.py) decode the movie and compare the three stills with their matching video and GIF frames.
+The simulation writes `positions.npy`, `diagnostics.csv` and `run.json`. The manifest records the initial state hash, solver hashes and environment. Reproduction on other hardware may differ in floating-point details. For precision comparisons, generate the reference locally so that even the initial state bytes agree. Each command uses its own directory. The published [checks folder](../examples/encounter/checks/) collects the outputs of the three follow-up calculations.
+
+### Check the published frames without a GPU
+
+1. Install `.[film]`. Run `python -m unittest tests.test_film tests.test_passage -v`. The [particle tests](../tests/test_passage.py) read the three `.npz` snapshots, including full velocities and masses. They independently recompute both energies with a CPU pair sum and compare the group positions with the frame table. The [media tests](../tests/test_film.py) decode all frames and compare the stills against matching and adjacent samples. GitHub Actions runs these checks on CPU. CUDA-specific tests require a local NVIDIA device.
+2. To redraw the scientific comparison from the published CSV files, run `celestial-waltz passage-figure --output results/plots`.
+3. To rerender the complete film, download [positions.npy (108 MiB)](https://github.com/nimaronaghi/celestial-waltz/releases/download/encounter-data-v1/positions.npy) into a fresh local folder alongside copies of [run.json](../examples/encounter/run.json) and [diagnostics.csv](../examples/encounter/diagnostics.csv). Name that folder `results/download`, then run `celestial-waltz film --input results/download --output results/render`. The renderer checks both file hashes and recomputes centroids and separations from the particles. The [film manifest](../examples/encounter/film.json) records the original media hashes, software versions and still indices.
+
+The [CUDA comparison test](../tests/test_encounter.py) evolves a smaller system of 2,048 particles through 12 full steps on both devices. All recorded position and velocity components must agree at relative and absolute tolerances of $10^{-13}$. Run `python -m unittest tests.test_encounter.TestCudaEncounter -v` on a CUDA installation.
