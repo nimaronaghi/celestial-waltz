@@ -131,7 +131,7 @@ class TestScientificFigures(unittest.TestCase):
                     sources.append(target)
             before_hashes = self.hashes(sources)
             with patch("celestial_waltz.validation.orbit_experiment", side_effect=AssertionError("rerender reran simulation")), \
-                 patch("benchmark.run_benchmark", side_effect=AssertionError("rerender reran timings")), \
+                 patch("celestial_waltz.benchmark.run_benchmark", side_effect=AssertionError("rerender reran timings")), \
                  patch("matplotlib.use", side_effect=AssertionError("renderer changed the global backend")):
                 render_saved_report(validation)
                 plot_benchmark(benchmark, benchmark)
@@ -148,8 +148,8 @@ class TestScientificFigures(unittest.TestCase):
                     self.assertIn(f"{value:.4f}", caption)
             self.assertIn("asymptotic", caption)
             benchmark_caption = (benchmark / "benchmark.caption.txt").read_text(encoding="utf-8")
-            self.assertIn("Small-N CPU check", benchmark_caption)
-            self.assertIn("lower median time at every tested count", benchmark_caption)
+            self.assertIn("Direct summation was faster at N = 1,024", benchmark_caption)
+            self.assertIn("Barnes-Hut at N = 2,048", benchmark_caption)
         self.assertEqual(dict(mpl.rcParams), before_style)
         self.assertEqual(plt.get_fignums(), before_figures)
 

@@ -16,7 +16,7 @@
     "svg",
     "png"
   ],
-  "caption": "NVIDIA GeForce RTX 5060 Laptop GPU, direct Plummer sums at softening 0.05, G=M=a=1. Panel a counts N\u00b2 ordered interactions including the zero diagonal. Markers and bars show median and interquartile range across 9 resident CUDA event measurements. Compilation, validation, transfers and integration are excluded. Panel b compares all acceleration components with a blocked NumPy FP64 reference for one shared seeded realization per N. Panel c divides each mode's kernel times on the largest fixture by its first timed repeat. Indices give the order of resident GPU measurements from zero. At N = 32,768, normalized kernel times shift from 0.83\u20131.08 at indices 0\u201312 to 1.58\u20132.20 thereafter. Panel a separates this count because its summaries pool both timing ranges. The shift limits conclusions about scaling. Panel d resolves the two nearly coincident curves in b by dividing the ordinary FP32 error by each alternative's error. Higher ratios in d indicate closer agreement with the same reference. Markers in a, b and d are offset within each particle count for legibility. These are discrete force comparisons.",
+  "caption": "NVIDIA GeForce RTX 5060 Laptop GPU, direct Plummer sums at softening 0.05, G=M=a=1. Panel a counts N\u00b2 ordered interactions including the zero diagonal. For smaller counts, markers and bars show median throughput and the interquartile range over 9 resident runs per mode. At N = 32,768, open and filled markers give separate medians for the early (indices 0\u201312) and late (indices 13\u201335) measurements in panel c. The largest increase between adjacent normalized times separates two observed ranges, 0.83\u20131.08 and 1.58\u20132.20. The change within a single particle count limits conclusions about scaling. Compilation, validation, transfers and integration are excluded. Panel b compares all acceleration components with a blocked NumPy FP64 reference for one shared seeded realization per N. Panel c divides each mode's kernel times on the largest fixture by its first timed repeat. Indices give the order of resident GPU measurements from zero. Panel d resolves the two nearly coincident curves in b by dividing the ordinary FP32 error by each alternative's error. Higher ratios in d indicate closer agreement with the same reference. Markers in a, b and d are offset within each particle count for legibility. These are discrete force comparisons.",
   "sources": [
     {
       "file": "benchmark.json",
@@ -35,6 +35,6 @@
   "layout_warnings": [],
   "figure_metadata": {
     "title": "CUDA throughput and precision",
-    "renderer_sha256": "b173d7870c7d126c034a9248f81119151607d0f19366a21a60a4c57845a60205"
+    "renderer_sha256": "3bbb2a1b7f1cf6da3e990c29807356e579d29ed5d4385ba455d3b40f3e11ba1a"
   }
 }

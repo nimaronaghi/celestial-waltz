@@ -17,14 +17,14 @@
   "scipy": "1.18.1",
   "numpy": "2.5.5",
   "ffmpeg": "7.1-essentials_build-www.gyan.dev",
-  "renderer_sha256": "b17c7696e0e73964ae8a78eb34c829420bf509b3b08f40b7a291ead5bd733578",
+  "renderer_sha256": "cef5167ba1bd0e65d95e1659718be0c81d828c325c535dc285be5746f57585d2",
   "sha256": {
-    "closest.png": "e10b3facbd5702c3ce2a8868e2cc515e8d56e6c5906effde4b3a0f34bc484f00",
+    "closest.png": "b8fd61a3d1febf03c2740ca6a83f780db0ccf073027302615498b8ee4b3e49b9",
     "diagnostics.csv": "9b131152328e985da5203ba1f1ddf99cda7823ef1c060d0b2627f49a8af187b2",
-    "encounter.mp4": "b37671ef531a04a0c78712a39a0c77ba1926807e0e244133f8d82bf64f46295e",
-    "end.png": "86336c21649c9aac581c73bbc659ad5ea8c5c27eb3e2e60540e94008075becb0",
-    "preview.gif": "4a802e66cd296a0a914595ecf1a82300d388040d3969643906f101ea95c364d3",
+    "encounter.mp4": "963da3fc9f1f9898d465ae4c6f212cccead339fe6e1005c409d8da5b27288ec8",
+    "end.png": "c955d6371d019edbd64881306df9baf3df453c9b71ce1724d1bca428478cb4d1",
+    "preview.gif": "59c80a6c4d1705b3b1a1618de28f93476b53a263f9e9629bed33e1a048b6d209",
     "run.json": "029d7c345b149ce7412773edde6e274df1b628d6cc43e723f4d5f63d795782be",
-    "start.png": "e0d68654444a0de59f28f748464908bd7254e2e2de723ab6a008edefe6edc970"
+    "start.png": "d2c2140fa8385a5bc7574b27b2d238ce80870debd85815c621a1dbe1947c412f"
   }
 }

@@ -2,16 +2,22 @@
 
 ## Unreleased
 
+- Reuse device buffers for the four trajectory replays and support initial
+  states from the archive. Compare input rounding with arithmetic error
+  and separate early and late measurements at 32,768 particles.
+- Extend the CPU benchmark to 4,096 particles. Make Plummer the default
+  model for `simulate` and move helper modules under `celestial_waltz`.
+- Test Python 3.10 through 3.13 on Linux and Windows. Compile each CUDA
+  mode to PTX on a CPU runner and exercise the installed command line.
 - Standardize thirteen scientific figures with STIX text and math, external
   captions, embedded PDF fonts, editable SVGs and 600 dpi previews. Add
-  six count maps on one scale, a paired control figure, the gallery coordinates
+  count maps with two center definitions, a paired control figure, the gallery coordinates
   and automated layout checks.
 - Repeat the full Plummer force study with 2,560 new clouds. Publish all
   paired estimates and check both sets of intervals from the raw samples.
 - Extend the circular-orbit verification through 1,024 steps per period.
 - Retire the empty recorder output and the duplicate animation in the root.
   Keep the original illustration under `images/`.
-
 - Add a two-cloud encounter movie and time series. Reproduce the same
   leapfrog calculation on NumPy or CUDA, and compare a second timestep
   at identical epochs. Render a movie with the optional `film` extra.

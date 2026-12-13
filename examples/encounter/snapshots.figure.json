@@ -16,7 +16,7 @@
     "svg",
     "png"
   ],
-  "caption": "Two Plummer groups during the film. The panels show the initial state, the smallest sampled centroid separation within the movie and the final movie frame. The times t use dimensionless simulation units at the original timestep h = 0.0208333. The simulation follows 16,384 equal-mass particles. Each cell of side a/8 counts particles from both groups in projection. Both triptychs use the same x-y window and square-root color scale. The panels contain 16,052, 16,241 and 15,996 visible particles from left to right. Circles mark the projected centroid of original group A and squares that of B. Both centroids and their three-dimensional separation d use all original members, even those outside the window. The unit a is the Plummer scale radius.",
+  "caption": "Two Plummer groups during the film. The panels show the initial state, the smallest sampled centroid separation within the movie and the final movie frame. The times t use dimensionless simulation units at the original timestep h = 0.0208333. The simulation follows 16,384 equal-mass particles. Each cell of side a/8 counts particles from both groups in projection. The film panels and the full views after the film use the same x-y window and square-root color scale. Panels a to c contain 16,052, 16,241 and 15,996 visible particles from left to right. Circles mark the projected centroid of original group A and squares that of B. Both centroids and their three-dimensional separation d use all original members, even those outside the window. The unit a is the Plummer scale radius.",
   "sources": [
     {
       "file": "run.json",
@@ -79,7 +79,7 @@
       1.7895228261053617,
       8.09133168455437
     ],
-    "renderer_sha256": "308dcfadcc61167b97d6220f3de01257b859918b97b38a3ea746e18d0fc36757",
+    "renderer_sha256": "2aec3cca3959747941ea15b880aab1053ff3ea6ab2dd0bfd9eb43b9b69bb0b66",
     "visible_particles": [
       16052,
       16241,
@@ -90,6 +90,7 @@
       -9,
       9
     ],
-    "maximum_count": 81.0
+    "maximum_count": 81.0,
+    "nested_panels": []
   }
 }

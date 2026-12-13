@@ -52,13 +52,13 @@ At frame 138 the inner centers are **1.606** scale radii apart while the full ce
 
 All distances are in units of $a$. The full centroids reach a sampled maximum near $t=77$ at $16.42a$, then a local minimum near $t=123.17$ at $7.83$–$7.85a$. The inner centers turn back earlier. Their separation stays between $15.00a$ and $15.13a$ across the broad peak from $t=64$ to 72. The exact peak time is sensitive to trimming.
 
-![Three projected snapshots from the extended calculation at times 77, 122 and 150 on the movie plate's count scale](../examples/encounter/return.png)
+![Projected counts at times 77, 122 and 150 with full centroids above and inner centers below. The last two lower panels zoom in on the central region.](../examples/encounter/return.png)
 
 [Later snapshots in PDF](../examples/encounter/return.pdf) · [Caption and visible counts](../examples/encounter/return.caption.txt)
 
 **What persists across timesteps?** At time 122 the inner estimates are about $0.70a$ apart, while the full centroids are about $8a$ apart. At every one of the 121 samples from time 140 to 150, all three runs put the inner centers within $0.94a$ and the full centroids more than $9.83a$ apart. This contrast survives refinement. The exact late trajectory does not. At time 145 the inner distances differ by more than a factor of four. Over the full run, the largest spread across steps is $0.492a$ for the inner estimate and $0.040a$ for the full centroids.
 
-The dark central concentration and widely separated markers in the last panel show why the choice of center matters. Establishing a permanent merger would require identifying bound material and following the system longer.
+Compare panels (c) and (f) at time 150. The top row marks the full centroids. The bottom row shows the inner centers over the same projected counts, with a tighter view in (e) and (f). Cell size and color scale stay fixed. In (f), the inner centers are $0.135a$ apart in projection and $0.136a$ in three dimensions. Two finite samples of a single concentration can also yield different centers. These markers alone cannot establish that two distinct cores survive. Testing for a permanent merger would require identifying bound material and following the system longer.
 
 ## From initial conditions to movie frames
 
@@ -123,7 +123,9 @@ The [replay experiment](../celestial_waltz/trajectory_precision.py) compares the
 
 Compensation reduced the RMS difference from FP64 by a factor of 13.05 at the first nonzero time, 5.42 at the closest movie sample and **6.36** at the last frame. The mixed and compensated trajectories are similarly close to the reference. In comparison, halving the step in FP64 gave an RMS shift **101.6 times** the plain FP32 shift. For this observable and time interval, the timestep has the larger effect. This comparison gives no universal precision threshold or long-term error bound.
 
-[Every epoch](../examples/encounter/checks/trajectory-precision.csv) · [Precision settings](../examples/encounter/checks/trajectory-precision.json) · [Separate timing benchmark](cuda.md)
+**How the replay moves data.** Each [replay workspace](../celestial_waltz/replay_field.py) retains masses, squared softening, source, target and output buffers on the GPU. After each drift the CPU uploads the coordinates once. The GPU copies them into the packed source array and returns accelerations to the CPU. Repeating all four modes with this change reproduced the previous CSV byte for byte, across 1,156 rows. This optimization applies to the precision replays. The original film and long integration use the general field evaluator described above.
+
+[Every epoch](../examples/encounter/checks/trajectory-precision.csv) · [Precision settings and checksums](../examples/encounter/checks/trajectory-precision.json) · [Separate timing benchmark](cuda.md)
 
 ## Sensitivity to the initial sample
 
@@ -164,7 +166,9 @@ celestial-waltz passage --input results/encounter --backend cuda --until 150 --s
 celestial-waltz sensitivity --backend cuda --output results/sensitivity
 ```
 
-The simulation writes `positions.npy`, `diagnostics.csv` and `run.json`. The manifest records the initial state hash, solver hashes and environment. Reproduction on other hardware may differ in floating-point details. For precision comparisons, generate the reference locally so that even the initial state bytes agree. Each command uses its own directory. For the exact archived state, the passage command also accepts `--input examples/encounter`. It verifies the initial positions, velocities and masses against the original SHA-256 before use. The published [checks folder](../examples/encounter/checks/) collects the outputs of the three follow-up calculations.
+The simulation writes `positions.npy`, `diagnostics.csv` and `run.json`. The manifest records the initial state hash, solver hashes and environment. Reproduction on other hardware may differ in floating-point details. The [checks folder](../examples/encounter/checks/) collects the outputs of the three follow-up calculations.
+
+**Replay the archived run on CUDA.** Assemble `results/download` as in step 3 below. Copy [the initial snapshot](../examples/encounter/checks/frame-000.npz) to `results/download/checks/frame-000.npz` and run `celestial-waltz trajectory-precision --input results/download --output results/download-precision`. The snapshot supplies the original velocities, positions and masses even if random sampling differs across platforms. The replay and passage commands check the initial state's SHA-256 and use the seeds only when the snapshot is absent. For the long integration alone, use `passage --input examples/encounter` with the remaining options above.
 
 ### Check the published frames without a GPU
 

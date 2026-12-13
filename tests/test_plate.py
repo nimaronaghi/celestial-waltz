@@ -59,6 +59,7 @@ def fixture(root, *, extended=True, corrupt=None):
 @unittest.skipUnless(HAS_PLOT, "install the plot and study extras")
 class TestPlate(unittest.TestCase):
     def test_shared_count_scale_and_checked_frames(self):
+        import numpy as np
         from celestial_waltz.cli import main
 
         with tempfile.TemporaryDirectory() as tmp, patch("celestial_waltz.plate.export_figure") as save:
@@ -80,6 +81,44 @@ class TestPlate(unittest.TestCase):
             self.assertEqual(last["times"], [77, 122, 150])
             self.assertEqual(last["visible_particles"], [6, 8, 8])
             self.assertEqual(last["separation_a"][1], 1)
+            self.assertNotIn("inner_views", first)
+            self.assertEqual(last["inner_count"], 1)
+            self.assertEqual(last["nested_panels"], ["b", "e"])
+            self.assertIn("line of sight", save.call_args.kwargs["caption"])
+            axes = save.call_args.args[0].axes
+            for i, (inner_x, radius) in enumerate([(7, 9), (0, 1), (1, 2)]):
+                view = last["inner_views"][i]
+                np.testing.assert_allclose(view["centers_a"], [[inner_x, 0, .5], [-inner_x, 0, -.5]])
+                self.assertAlmostEqual(view["separation_a"], np.hypot(2 * inner_x, 1))
+                self.assertEqual(view["projected_separation_a"], 2 * inner_x)
+                self.assertEqual(view["extent_a"], [-radius, radius])
+                detail = axes[i + 3]
+                points = [line.get_xydata()[0] for line in detail.lines]
+                np.testing.assert_allclose(points, [[inner_x, 0], [-inner_x, 0]])
+                # A zoom must preserve the original counts and normalization.
+                crop = slice(72 - 8 * radius, 72 + 8 * radius)
+                full = axes[i].images[0]
+                self.assertIs(full.norm, detail.images[0].norm)
+                np.testing.assert_array_equal(detail.images[0].get_array(), full.get_array()[crop, crop])
+
+    def test_close_markers_stay_at_their_positions_and_outside_centers_are_hidden(self):
+        import numpy as np
+        from matplotlib.figure import Figure
+        from celestial_waltz.plate import _inner_window, _markers
+
+        ax = Figure().subplots()
+        centers = np.array([[.2, -.1, .3], [.201, -.1, -.3]])
+        nested, visible = _markers(ax, centers, 1)
+        self.assertTrue(nested)
+        self.assertEqual(visible, [True, True])
+        self.assertGreater(ax.lines[0].get_markersize(), ax.lines[1].get_markersize())
+        np.testing.assert_allclose([line.get_xydata()[0] for line in ax.lines], centers[:, :2])
+        centers[0, 0] = 10
+        self.assertEqual(_inner_window(centers), 9)
+        ax.clear()
+        self.assertEqual(_markers(ax, centers, 9), (False, [False, True]))
+        self.assertFalse(len(ax.lines[0].get_xydata()))
+        np.testing.assert_allclose(ax.lines[1].get_xydata()[0], centers[1, :2])
 
     def test_movie_only(self):
         from celestial_waltz.plate import plate

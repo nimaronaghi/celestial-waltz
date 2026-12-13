@@ -9,14 +9,14 @@
   "base_font_pt": 8,
   "axes_label_font_pt": 9,
   "width_mm": 183.0,
-  "height_mm": 86.0,
+  "height_mm": 155.0,
   "png_dpi": 600,
   "formats": [
     "pdf",
     "svg",
     "png"
   ],
-  "caption": "Two Plummer groups after the film. These are selected times in the longer integration. The times t use dimensionless simulation units at the original timestep h = 0.0208333. The simulation follows 16,384 equal-mass particles. Each cell of side a/8 counts particles from both groups in projection. Both triptychs use the same x-y window and square-root color scale. The panels contain 12,578, 13,916 and 12,652 visible particles from left to right. Circles mark the projected centroid of original group A and squares that of B. Both centroids and their three-dimensional separation d use all original members, even those outside the window. The unit a is the Plummer scale radius.",
+  "caption": "Two Plummer groups after the film. The top row shows three times in the longer integration. The times t use dimensionless simulation units at the original timestep h = 0.0208333. The simulation follows 16,384 equal-mass particles. Each cell of side a/8 counts particles from both groups in projection. The film panels and the full views after the film use the same x-y window and square-root color scale. Panels a to c contain 12,578, 13,916 and 12,652 visible particles from left to right. Circles mark the projected centroid of original group A and squares that of B. Both centroids and their three-dimensional separation d use all original members, even those outside the window. The unit a is the Plummer scale radius. In panels d to f the symbols mark the centers of the inner 819 members of each original group. Each pass retains roughly the nearest 80% by 3D distance from the current mean until the last pass reaches the target count. The label d_in gives their 3D separation. The lower views span \u00b19a, \u00b11a, \u00b11a on both axes, from left to right. They show the same counts from both groups with unchanged cells and color scale. In panel f the inner centers are 0.135a apart in projection and 0.136a apart in 3D. A small inner separation alone cannot distinguish two cores from sampling variation within a single core.",
   "sources": [
     {
       "file": "run.json",
@@ -79,7 +79,7 @@
       7.993523458083985,
       10.396414375156905
     ],
-    "renderer_sha256": "308dcfadcc61167b97d6220f3de01257b859918b97b38a3ea746e18d0fc36757",
+    "renderer_sha256": "2aec3cca3959747941ea15b880aab1053ff3ea6ab2dd0bfd9eb43b9b69bb0b66",
     "visible_particles": [
       12578,
       13916,
@@ -90,6 +90,74 @@
       -9,
       9
     ],
-    "maximum_count": 81.0
+    "maximum_count": 81.0,
+    "nested_panels": [],
+    "inner_views": [
+      {
+        "centers_a": [
+          [
+            0.2818756017753155,
+            7.3646840767562205,
+            -0.08271175288292565
+          ],
+          [
+            -0.45249400568002196,
+            -7.407887351258636,
+            0.07752429952375585
+          ]
+        ],
+        "separation_a": 14.791681476716766,
+        "projected_separation_a": 14.790813544770112,
+        "extent_a": [
+          -9,
+          9
+        ],
+        "visible_particles": 12578
+      },
+      {
+        "centers_a": [
+          [
+            -0.19101064810840973,
+            -0.24481608392307425,
+            -0.020622229640621194
+          ],
+          [
+            0.08964058318232719,
+            0.3925934443887721,
+            -0.0038085898331599224
+          ]
+        ],
+        "separation_a": 0.696662557405888,
+        "projected_separation_a": 0.6964596330066354,
+        "extent_a": [
+          -1,
+          1
+        ],
+        "visible_particles": 6564
+      },
+      {
+        "centers_a": [
+          [
+            0.1037772438097899,
+            -0.061538845256177,
+            0.01945374949408357
+          ],
+          [
+            0.210550625975589,
+            0.021046564384075272,
+            0.037038817818278814
+          ]
+        ],
+        "separation_a": 0.136125455564118,
+        "projected_separation_a": 0.1349848325723007,
+        "extent_a": [
+          -1,
+          1
+        ],
+        "visible_particles": 4373
+      }
+    ],
+    "inner_count": 819,
+    "inner_source_sha256": "b85e81925b358c760f28b19dca2c0ba2f5afd3a288a3654a0b15f01b6d12f09e"
   }
 }

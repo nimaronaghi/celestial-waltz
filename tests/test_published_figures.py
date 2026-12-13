@@ -38,7 +38,7 @@ class TestPublishedFigures(unittest.TestCase):
                     self.assertEqual(sha(source), item["sha256"])
                 details = meta["figure_metadata"]
                 if stem in ("benchmark", "validation"):
-                    renderer = "benchmark.py" if stem == "benchmark" else "celestial_waltz/validation.py"
+                    renderer = f"celestial_waltz/{stem}.py"
                     self.assertEqual(details["renderer_source_sha256"], sha(ROOT / renderer))
                 elif path.parent.name == "images":
                     for file, expected in details["source_sha256"].items():

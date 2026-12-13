@@ -8,7 +8,8 @@ from pathlib import Path
 import numpy as np
 
 from . import encounter
-from .fields import CudaField, PRECISIONS
+from .fields import PRECISIONS
+from .replay_field import ReplayField
 from .study import digest, environment, save_csv
 
 
@@ -27,10 +28,10 @@ def integrate(initial, force, dt, stride, intervals):
 
 
 def trace(initial, info, reference, precision):
-    def force(x, m):
-        sources = np.column_stack((x, m))[None]
-        field = CudaField(sources, x[None], [info["eps"]], precision=precision)
-        return field.evaluate()[0, 0]
+    field = ReplayField(initial[2], info["eps"], precision)
+
+    def force(x, _mass):
+        return field.evaluate(x)
 
     for i, x in enumerate(integrate(initial, force, info["dt"], info["substeps"], info["intervals"])):
         d2 = np.sum((x - reference[i])**2, axis=1)
@@ -40,26 +41,56 @@ def trace(initial, info, reference, precision):
                    rms_distance=np.sqrt(d2.mean()), max_distance=np.sqrt(d2.max()))
 
 
+def load_initial(source, info):
+    """Prefer archived bytes over platform-dependent random sampling and libm."""
+    archive = source / "checks" / "frame-000.npz"
+    if archive.is_file():
+        with np.load(archive, allow_pickle=False) as data:
+            keys = ("positions", "velocities", "masses")
+            if not all(key in data for key in keys):
+                raise ValueError("initial snapshot needs positions, velocities and masses")
+            initial = tuple(data[key] for key in keys)
+        origin = "checks/frame-000.npz"
+    else:
+        initial = encounter.initial_state(info["count_per_cloud"], info["seeds"][0])
+        origin = "seed"
+    n = 2 * info["count_per_cloud"]
+    x, v, mass = initial
+    if n < 1 or x.shape != (n, 3) or v.shape != (n, 3) or mass.shape != (n,):
+        raise ValueError("wrong initial state shape")
+    if any(a.dtype.kind != "f" or a.itemsize != 8 or not np.isfinite(a).all() for a in initial):
+        raise ValueError("expected finite FP64 initial conditions")
+    if (mass <= 0).any():
+        raise ValueError("initial masses must be positive")
+    signature = hashlib.sha256(np.column_stack(initial).astype("<f8").tobytes()).hexdigest()
+    if signature != info["initial_sha256"]:
+        raise ValueError(f"initial state from {origin} differs from the recorded state")
+    return initial, origin
+
+
 def run(source, output):
     if output.exists() and any(output.iterdir()):
         raise ValueError("choose an empty output directory")
     info = json.loads((source / "run.json").read_text(encoding="utf-8"))
     states = source / "positions.npy"
-    if (info["precision"] != "float64" or info["backend"] != "cuda"
-            or digest(states) != info["data_sha256"]["positions.npy"]):
+    if info["precision"] != "float64" or info["backend"] != "cuda":
         raise ValueError("expected a matching CUDA FP64 trajectory")
-    initial = encounter.initial_state(info["count_per_cloud"], info["seeds"][0])
-    signature = hashlib.sha256(np.column_stack(initial).astype("<f8").tobytes()).hexdigest()
-    if signature != info["initial_sha256"]:
-        raise ValueError("initial state differs, regenerate the reference on this platform")
+    positions_sha = digest(states)
+    if positions_sha != info["data_sha256"]["positions.npy"]:
+        raise ValueError("expected a matching CUDA FP64 trajectory")
+    initial, origin = load_initial(source, info)
     ref = np.load(states, mmap_mode="r", allow_pickle=False)
     if ref.shape != (info["intervals"] + 1, 2 * info["count_per_cloud"], 3):
         raise ValueError("wrong reference shape")
-    meta = environment(["trajectory_precision.py", "encounter.py", "fields.py", "gravity.cu",
-                        "study.py"], cuda=True)
+    if ref.dtype != np.dtype("<f8") or not np.array_equal(ref[0], initial[0]):
+        raise ValueError("reference must start at the matching FP64 positions")
+    meta = environment(["trajectory_precision.py", "replay_field.py", "encounter.py",
+                        "fields.py", "gravity.cu", "study.py"], cuda=True)
     meta["source_sha256"]["nbody.py"] = digest(Path(encounter.nbody.__file__))
-    meta.update(run_sha256=digest(source / "run.json"), initial_sha256=signature,
-                positions_sha256=digest(states), state_precision="float64")
+    meta.update(run_sha256=digest(source / "run.json"), initial_sha256=info["initial_sha256"],
+                initial_source=origin, positions_sha256=positions_sha, state_precision="float64")
+    if origin != "seed":
+        meta["snapshot_sha256"] = digest(source / origin)
     rows = []
     for name in PRECISIONS:
         rows.extend(trace(initial, info, ref, name))

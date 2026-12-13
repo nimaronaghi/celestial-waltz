@@ -142,6 +142,10 @@ The first run uses random seed 1729. The following changes are ratios of ensembl
 
 All five outer intervals in this table contain their predictions. Across all six settings and four reported regions including the whole sphere, all 120 absolute sample means lie within 1.93 estimated standard errors of their predictions. Paired changes are a stricter test. **12 of 100** non-baseline intervals miss the predicted change, with seven misses at 1,024, four at 4,096 and one at 16,384. These include the whole-sphere 5% comparisons at 1,024 and 4,096. Intervals at a given size share draws, so misses can cluster. They have no simultaneous coverage guarantee.
 
+**How stable are the interval endpoints?** Holding the original 512 clouds at each size fixed, we [repeated just the bootstrap](../examples/softening/bootstrap_check.py) with seeds 0 through 31 and 4,096 resamples per seed. At 1,024 particles the original upper endpoint missed by less than 0.01 percentage points, and its standard deviation across repeats was 0.010 percentage points. The prediction fell inside 24 of 32 intervals. At 4,096 particles the lower endpoint missed by about 0.02 percentage points, with a standard deviation of 0.009. None of the 32 intervals included the prediction. Resampling alone can change the first classification. These repeats measure numerical uncertainty in the endpoints for the same clouds. A fresh ensemble tests a different source of variation.
+
+Run `python examples/softening/bootstrap_check.py` in a checkout with NumPy to verify the original endpoints and reproduce the comparison.
+
 The budget applies to the ratio of **expected** losses. Of 2,560 paired clouds, all showed lower measured outer loss, yet only 1,186 met the 5% threshold on their own measured global loss. The sample at 4,096 also illustrates how even the finite ensemble can exceed 5%. The [raw cloud table](../examples/softening/clouds.csv) preserves those fluctuations.
 
 ### Does the result survive a new draw?

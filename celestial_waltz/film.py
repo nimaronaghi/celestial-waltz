@@ -93,6 +93,7 @@ def _trace(draw, rows, index):
                bottom - (bottom - top) * row["separation"] / ceiling)
               for i, row in enumerate(rows)]
     draw.rectangle((left, top, right, bottom), outline=MUTED, width=2)
+    draw.text((FIELD + 30, (top + bottom) / 2), "d/a", font=font(24), fill=TEXT, anchor="mm")
     duration = rows[-1]["time"]
     for j in range(5):
         y = bottom - j * (bottom - top) / 4
@@ -151,7 +152,7 @@ def draw_frame(info, rows, frame, index):
     label(302, "Markers show each group’s center of mass.", 25, MUTED)
     for y in (368, 843):
         draw.line((left, y, WIDTH - 54, y), fill=GRID, width=2)
-    label(408, "3D centroid separation", 30, MUTED)
+    label(408, "3D centroid separation, d", 30, MUTED)
     label(452, f"{row['separation']:.2f} a", 54, TEXT, True)
     _trace(draw, rows, index)
     label(878, f"{len(frame):,} particles    /    {info['backend'].upper()} FP64", 29, TEXT, True)

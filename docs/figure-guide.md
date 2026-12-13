@@ -14,7 +14,7 @@ Select a figure title for the 600 dpi PNG. The PDF embeds the fonts and preserve
 | [Local error by radius](../examples/softening/profile.png) | [PDF](../examples/softening/profile.pdf) · [SVG](../examples/softening/profile.svg) | [Caption](../examples/softening/profile.caption.txt) · [Inputs](../examples/softening/profile.figure.json) |
 | [Regional error and uncertainty](../examples/softening/resolution.png) | [PDF](../examples/softening/resolution.pdf) · [SVG](../examples/softening/resolution.svg) | [Caption](../examples/softening/resolution.caption.txt) · [Inputs](../examples/softening/resolution.figure.json) |
 | [Circular-orbit verification](../examples/validation/validation.png) | [PDF](../examples/validation/validation.pdf) · [SVG](../examples/validation/validation.svg) | [Caption](../examples/validation/validation.caption.txt) · [Inputs](../examples/validation/validation.figure.json) |
-| [Small-system CPU runtime and force error](../examples/force-benchmark/benchmark.png) | [PDF](../examples/force-benchmark/benchmark.pdf) · [SVG](../examples/force-benchmark/benchmark.svg) | [Caption](../examples/force-benchmark/benchmark.caption.txt) · [Inputs](../examples/force-benchmark/benchmark.figure.json) |
+| [Direct and Barnes–Hut CPU timings and force error](../examples/force-benchmark/benchmark.png) | [PDF](../examples/force-benchmark/benchmark.pdf) · [SVG](../examples/force-benchmark/benchmark.svg) | [Caption](../examples/force-benchmark/benchmark.caption.txt) · [Inputs](../examples/force-benchmark/benchmark.figure.json) |
 
 [Download all 13 figures and captions as a ZIP](https://github.com/nimaronaghi/celestial-waltz/releases/download/encounter-data-v1/Celestial-Waltz-Figures.zip). The bundle includes the supplementary examples below.
 
@@ -74,6 +74,52 @@ The [AAS Graphics Guide](https://journals.aas.org/graphics-guide/) discusses sin
 - SVG viewers need STIXGeneral installed. Confirm the spacing again after importing into design software. Use the PDF for stable placement.
 - Keep each export with its `.caption.txt` and `.figure.json` files. The experiment reports identify the solver that generated the measurements. The figure manifests identify the code that rendered them.
 
+## Reading the encounter snapshots
+
+The [movie snapshots](../examples/encounter/snapshots.pdf) and the top row of
+the [follow-up figure](../examples/encounter/return.pdf) use the same field
+of view, extending from $-9a$ to $9a$ on each axis. Here $a$ is the Plummer
+scale radius. Each square cell counts particles from both groups in projection.
+The circle marks group A and the square marks group B. Their centers and
+three-dimensional distance $d$ use every member of each original group,
+including particles outside the frame.
+
+The bottom row of the follow-up changes **which centers the symbols track**.
+For each group the [estimate](../celestial_waltz/passage.py) repeatedly
+retains the nearest 80% of particles to the current mean in three dimensions,
+stopping at 819 of the original 8,192. The label $d_{\rm in}$ gives the
+distance between those inner centers. The background still counts both
+groups in cells of side $a/8$ with the same color scale.
+
+At $t=77$ the lower panel retains the full field. At $t=122$ and $150$ it
+crops each axis to $[-a,a]$. Compare the two rows at $t=122$. The full-group
+centers are $7.99a$ apart and the inner centers are $0.70a$ apart.
+The zoom keeps the symbols at their measured coordinates.
+The [trajectory checks](encounter.md#beyond-the-film) explain why these late
+distances depend on the center definition and timestep.
+
+## Reading the CUDA benchmark
+
+In [panel (a)](../examples/cuda/precision.pdf), each count through 16,384
+has nine resident kernel measurements per mode. Symbols show median throughput
+and bars show its interquartile range. The two rightmost columns both
+represent **32,768 particles**. Open markers give the early median and
+filled markers the late median. Each median uses only its own observations.
+
+Panel (c) shows all 36 resident timings in execution order, divided by
+the first measured time for each mode. The largest jump separates indices
+0–12 from 13–35. Because the order rotates, the early group contains four
+FP64 measurements and three of each other mode. The late group contains
+five FP64 measurements and six of each other mode. This change over time
+at a single count limits conclusions about scaling. The
+[raw timing analysis](cuda.md#timing-shift-within-the-largest-fixture)
+explains the measurement boundaries and the missing hardware telemetry.
+
+Panel (b) compares each force calculation to the same blocked NumPy FP64
+reference at each size. Panel (d) separates the nearly overlapping
+compensated and mixed-precision results. A ratio above one means that
+the alternative has lower error than ordinary FP32.
+
 ## Reading the validation figure
 
 Each panel tests a different property of the numerical orbit.
@@ -87,8 +133,8 @@ Each panel tests a different property of the numerical orbit.
 
 Here $d_0$ is the initial separation, $P$ is the analytic period,
 $\Delta t$ is the integration timestep, and $h=\Delta t/P$ is dimensionless.
-The residual is the position-error norm for the first particle, not a fit
-residual or an observational error bar. The reference curves use
+The residual is the norm of the first particle's position error relative
+to its analytic orbit. The reference curves use
 
 $$
 g_p(h)=0.4\,e(h_{\min})\left(\frac{h}{h_{\min}}\right)^p,
@@ -96,18 +142,27 @@ $$
 
 with $p=2$ for leapfrog and $p=4$ for RK4. Here $e(h_{\min})$ is the respective
 method's measured error at the finest normalized timestep. The factor 0.4
-places each guide below its corresponding data for visual separation. These
-curves are not fitted slopes. Pairwise observed orders are calculated from the
-saved errors and reported separately.
+places each guide below its corresponding data for visual separation.
+The observed orders come from adjacent pairs of saved errors.
 
 At 64, 128, 256, 512 and 1,024 steps per period, leapfrog gives successive orders of 1.9959, 1.9990, 1.9998 and 1.9999. RK4 gives 4.5424, 4.3738, 4.2310 and 4.1309. The estimates approach the expected orders of two and four as the step decreases. Panels (a), (b) and (d) use the finest trajectory. Exact zeros stay in the source data and are omitted from logarithmic axes. The [generated caption](../examples/validation/validation.caption.txt) specifies the setup and normalization.
 
 ## Reading the force benchmark
 
-The timing panel uses the median of repeated measurements, with the 25th–75th
-percentile interval calculated from the raw samples by linear interpolation.
-This is an interquartile range, not a standard error or confidence interval.
-The five repeats reuse one particle distribution at each count. A narrow interval describes repeatability within that run.
+The [CPU benchmark](../celestial_waltz/benchmark.py) uses one seeded set
+of positions at each of eight particle counts from 32 to 4,096. Panel (a)
+shows the median of five measurements per solver and the 25th–75th percentile
+range, calculated by linear interpolation. This spread measures timing
+variability on the same input. The direct series sits **3 pt left** of the
+count and Barnes–Hut **3 pt right** to separate nearby markers and bars.
+Both solvers used the exact particle count on the tick.
+
+On the Intel Core i7-14650HX laptop, direct summation had the lower median
+through 1,024 particles. Barnes–Hut had the lower median at 2,048 and 4,096.
+These observations bracket the crossover for this run between 1,024 and
+2,048. The connecting lines serve as visual guides. Read the
+[measured values](numerical-methods.md#force-accuracy-and-timing-experiment)
+for comparisons near the crossover.
 
 The accuracy panel displays normalized RMS acceleration error as a percentage,
 $100\eta$, where
@@ -120,10 +175,9 @@ $$
 CSV and JSON files retain the fractional ratio. Direct summation is the force
 reference, so its self-comparison has zero error. These deterministic force
 errors do not acquire uncertainty bars from repeated wall-clock measurements.
-A timing curve over four small particle counts does not by itself establish
-an asymptotic complexity or a larger-$N$ crossover.
-
-With 32 to 256 particles, direct summation had the lower median time at all four counts. Only Barnes–Hut errors appear in panel (b). Each symbol represents one fixture and no curve is fitted through the points. The [caption](../examples/force-benchmark/benchmark.caption.txt) specifies the particles, opening parameter and timing boundaries.
+Panel (b) shows a separate Barnes–Hut error for each fixture. The
+[caption](../examples/force-benchmark/benchmark.caption.txt) specifies the
+particles, opening parameter and timing boundaries.
 
 ## Provenance and editing
 

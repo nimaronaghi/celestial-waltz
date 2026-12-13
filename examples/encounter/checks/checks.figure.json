@@ -16,7 +16,7 @@
     "svg",
     "png"
   ],
-  "caption": "All three FP64 runs have 12 samples per code time unit up to t = 150, with h = 0.02083333. Blue shading marks the movie through t = 24. Panel a shows full centroids and inner centers after iterative trimming to the central tenth. Curves use h/4 and the thin bands span all three steps, often within the line width. Panel b shows RMS offsets D between matched particles for successive FP64 step halvings and for plain and compensated FP32 forces relative to FP64 at fixed h. State updates use FP64. Panel c enlarges the final fifth, with staggered symbols every two time units. Panel d compares the log ratio of successive offsets with the second-order expectation. Once this ratio departs from two, the early convergence estimate cannot be extrapolated. Initial zero offsets and the undefined ratio are omitted.",
+  "caption": "All three FP64 runs have 12 samples per code time unit up to t = 150, with h = 0.02083333. Blue shading marks the movie through t = 24. Panel a shows full centroids and inner centers after iterative trimming to the central tenth. Curves use h/4 and the gray bands span all three steps, often within the line width. Panel b shows RMS offsets D between matched particles for successive FP64 step halvings and for plain and compensated FP32 forces relative to FP64 at fixed h. State updates use FP64. Panel c enlarges the final fifth, with staggered symbols every two time units. Panel d compares the log ratio of successive offsets with the second-order expectation. Once this ratio departs from two, the early convergence estimate cannot be extrapolated. Initial zero offsets and the undefined ratio are omitted.",
   "sources": [
     {
       "file": "passage.json",
@@ -28,7 +28,7 @@
     },
     {
       "file": "trajectory-precision.json",
-      "sha256": "34e4957be9c0e047269874607addbf6a3e4ecb8408725e9d8b85dcf6e087469b"
+      "sha256": "4d8d05117ed1f48feb911c218f75e2789ece305d5654507a860d92d276afaf61"
     },
     {
       "file": "trajectory-precision.csv",
@@ -43,6 +43,6 @@
   "layout_warnings": [],
   "figure_metadata": {
     "title": "A two-cloud passage and its numerical sensitivity",
-    "renderer_sha256": "674e943a8bf9174bf2dd6f8faf966db2bb87452ff01db6745b6ff41f7aaf7e6e"
+    "renderer_sha256": "c33e42f6b26d87480fa5b52e0c621577659b927fe89b4377e39e93973c10745a"
   }
 }

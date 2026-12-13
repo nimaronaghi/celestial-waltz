@@ -56,7 +56,8 @@ The default integrator is leapfrog. Use `--integrator rk4` or
 
 Each generated particle has mass one, so this example has total mass 64.
 The [static field study](force-resolution.md#what-was-compared) keeps total
-mass fixed at one. Both use dimensionless units. The `spiral`, `kuzmin` and
+mass fixed at one. Both use dimensionless units. The CLI defaults to the
+Plummer model. The `spiral`, `kuzmin` and
 `two_galaxies` options produce illustrative starting states. For
 `two_galaxies`, `--particles` counts particles **per galaxy**.
 See [initial conditions and units](physics-verification.md#other-initial-conditions-and-units)
@@ -98,13 +99,13 @@ so that a return close to the initial energy cannot hide earlier deviations.
 
 Run `python galaxy_gui.py` from a checkout with Tkinter and a graphical
 display. The [notebook](../example.ipynb) shows how to launch the viewer
-and save particle positions with [SimulationRecorder](../recorder.py).
+and save particle positions with [SimulationRecorder](../celestial_waltz/recorder.py).
 The [supplementary illustrations](figure-guide.md#supplementary-illustrations-from-the-original-simulator)
 show how to interpret the historical starting states.
 
-The [PyTorch solver](../gpu_sim.py) uses symplectic Euler. Install it with
+The [PyTorch solver](../celestial_waltz/gpu_sim.py) uses symplectic Euler. Install it with
 `python -m pip install -e ".[gpu]"`. To exercise its tree on the CPU, run
-`python gpu_sim.py --particles 32 --iterations 2 --seed 42 --mode bh --device cpu`.
+`python -m celestial_waltz.gpu_sim --particles 32 --iterations 2 --seed 42 --mode bh --device cpu`.
 The script runs silently. The direct mode allocates pairwise tensors and
 the tree traverses Python objects. The [CUDA field benchmark](cuda.md)
 uses a separate CuPy kernel and the `cuda` extra.
@@ -227,12 +228,12 @@ data. The logarithmic axes omit them and retain every positive measurement.
 
 ## Force accuracy and timing experiment
 
-The benchmark draws equal-mass particles uniformly from $[-1,1]^3$ with seed
-42 and zero velocities. Total mass remains one as $N$ changes through
-32, 64, 128, and 256. Both solvers receive the same unchanged fixture at each
-$N$, with $\theta=0.5$ and $\varepsilon=0.05$. Reusing the seed gives shared
-position prefixes across particle counts, so the fixtures are statistically
-dependent.
+The [CPU benchmark](../celestial_waltz/benchmark.py) doubles the particle
+count from 32 to 4,096. At each of the eight sizes it draws one set of
+positions uniformly from $[-1,1]^3$ with seed 42, sets velocities to zero
+and assigns mass $1/N$ to each particle. Both solvers receive the same
+unchanged positions, with $\theta=0.5$ and $\varepsilon=0.05$. Reusing
+the seed means larger samples contain the positions of smaller ones.
 
 Each solver receives one untimed warmup followed by five timed acceleration
 evaluations. Solver order alternates between repeats. Timings include
@@ -260,24 +261,34 @@ depend on the integration method and timestep.
 
 ### Recorded results
 
-The saved run used CPython 3.12.14 on Windows 11. Full processor identification,
-clock details, fixture hashes, package version, and solver-source hash are in
+The saved run used an Intel Core i7-14650HX laptop with CPython 3.12.14 on
+Windows 11. Processor details, clock resolution, fixture hashes, package
+version and the solver source hash are in
 [metadata.json](../examples/force-benchmark/metadata.json). All repeated timings
 are in [raw_timings.csv](../examples/force-benchmark/raw_timings.csv).
 
 | $N$ | Direct median (ms) | Barnes–Hut median (ms) | Barnes–Hut force error (%) |
 |---:|---:|---:|---:|
-| 32 | 0.323 | 2.333 | 0.773 |
-| 64 | 1.183 | 7.010 | 0.549 |
-| 128 | 4.652 | 20.574 | 0.929 |
-| 256 | 18.592 | 57.966 | 0.773 |
+| 32 | 0.309 | 2.447 | 0.773 |
+| 64 | 1.137 | 7.282 | 0.549 |
+| 128 | 4.455 | 20.772 | 0.929 |
+| 256 | 17.982 | 61.627 | 0.773 |
+| 512 | 73.390 | 161.744 | 0.631 |
+| 1,024 | 287.578 | 418.703 | 0.529 |
+| 2,048 | 1,155.570 | 1,065.335 | 0.439 |
+| 4,096 | 4,770.443 | 3,152.127 | 0.375 |
 
-Direct summation is faster at all four tested sizes on this machine. The tree's
-normalized force error is below 1% for these particular fixtures. Neither
-observation establishes an asymptotic scaling law, a crossover particle count,
-or an accuracy bound for other distributions. A broader performance study
-would vary $N$, clustering, $\theta$, and hardware while comparing cost at a
-specified acceptable force error. No GPU speedup follows from this CPU study.
+**The observed crossover lies between 1,024 and 2,048 particles.** Direct
+summation had the lower median at the first six counts. Barnes–Hut had the
+lower median at the last two, even including tree construction. At 4,096
+particles the tree took 3.15 seconds against 4.77 seconds for direct
+summation, with a relative RMS force error of 0.375%.
+
+This bracket applies to the two Python implementations, this machine and
+these particular samples. We did not test intermediate counts. The force
+error was below 1% at all eight sizes, but different clustering or opening
+angles can change both runtime and accuracy. The [CUDA benchmark](cuda.md)
+uses a separate, blocked NumPy reference on Plummer particles.
 
 ![CPU force accuracy and runtime](../examples/force-benchmark/benchmark.png)
 
@@ -295,7 +306,7 @@ To collect new numerical results, use fresh output directories.
 
 ```bash
 celestial-waltz validate --output results/two-body --plot
-celestial-waltz benchmark --counts 32 64 128 256 --repeats 5 --seed 42 --theta 0.5 --output results/force-benchmark --plot
+celestial-waltz benchmark --counts 32 64 128 256 512 1024 2048 4096 --repeats 5 --seed 42 --theta 0.5 --output results/force-benchmark --plot
 ```
 
 The [figure guide](figure-guide.md) maps the exports to their source tables

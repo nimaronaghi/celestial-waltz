@@ -131,11 +131,12 @@ def plot_study(directory, output):
                 for n, value, lower, upper in zip(counts, fit, low, high):
                     if not lower <= value <= upper:
                         gap = max(lower - value, value - upper)
+                        amount = "less than 0.01" if gap < .01 else f"about {gap:.2f}"
                         side = "below" if value < lower else "above"
                         name = "whole-sphere" if k else "outer-shell"
                         which = ("replication " if j else "first-run ") if replicated else ""
                         interval_notes.append(
-                            f"At N = {n:,} the {name} prediction lies {gap:.2g} "
+                            f"At N = {n:,} the {name} prediction lies {amount} "
                             f"percentage points {side} the {which}interval. ")
                 if j == 1 and region == "global":
                     interval_notes.append(
@@ -164,24 +165,22 @@ def plot_study(directory, output):
             f"from {meta['realizations']} independent source clouds per N and "
             f"{meta['probes_per_shell']} probes per shell per cloud. "
             "Predictions and samples are offset within each N category. "
-            f"Bars show pointwise 95% paired bootstrap intervals. {''.join(interval_notes)}"
+            "Bars show pointwise 95% paired bootstrap intervals. Their endpoints are estimates "
+            f"from {meta['bootstraps']:,} resamples and can vary with the draw. {''.join(interval_notes)}"
             "These static fields do not establish dynamical equilibrium.")
         return _export(fig, output / "resolution", sources, "Plummer force resolution", caption,
                        source_base=directory)
 
 
-def _timing_note(ratios, modes, n):
-    """Describe separated time ranges in acquisition order, without inferring a cause."""
+def _timing_split(ratios, modes):
+    """Locate a sustained gap in normalized resident times in acquisition order."""
     split = int(np.argmax(np.diff(ratios))) + 1
     early, late = ratios[:split], ratios[split:]
     # Require non-overlapping ranges and repeated observations of every mode on both sides.
     if (round(max(early), 2) >= round(min(late), 2) or
             any(part.count(mode) < 2 for part in (modes[:split], modes[split:]) for mode in set(modes))):
-        return ""
-    return (f"At N = {n:,}, normalized kernel times shift from {min(early):.2f}–{max(early):.2f} "
-            f"at indices 0–{split-1} to {min(late):.2f}–{max(late):.2f} thereafter. "
-            "Panel a separates this count because its summaries pool both timing ranges. "
-            "The shift limits conclusions about scaling. ")
+        return None
+    return split
 
 
 def plot_cuda(directory, output):
@@ -208,8 +207,28 @@ def plot_cuda(directory, output):
         for row in largest:
             time = float(row["kernel_ms"])
             ratios.append(time / first.setdefault(row["mode"], time))
-        timing_note = _timing_note(ratios, sequence, ns[-1])
-        connected = len(ns) - 1 if timing_note else len(ns)
+        ratios = np.asarray(ratios)
+        split = _timing_split(ratios, sequence)
+        connected = len(ns) if split is None else len(ns) - 1
+        summary = (f"Markers and bars give the median and interquartile range of throughput "
+                   f"over {meta['repeats']} resident CUDA event measurements per mode. ")
+        if split is not None:
+            labels = [f"{n:,}" for n in ns[:-1]] + ["Early", "Late"]
+            speed.set_xticks(range(len(labels)), labels)
+            speed.set_xlabel(f"Number of particles, $N$ (early and late at {ns[-1]:,})")
+            repeat.axvline(split - .5, color=INK, lw=.75, ls="--")
+            repeat.text(.045, .9, "Early", transform=repeat.transAxes, ha="left", va="center")
+            repeat.text(.955, .1, "Late", transform=repeat.transAxes, ha="right", va="center")
+            summary = (f"For smaller counts, markers and bars show median throughput and the "
+                       f"interquartile range over {meta['repeats']} resident runs per mode. "
+                       if connected else "")
+            summary += (
+                f"At N = {ns[-1]:,}, open and filled markers give separate medians for the early "
+                f"(indices 0–{split-1}) and late (indices {split}–{len(sequence)-1}) measurements "
+                "in panel c. The largest increase between adjacent normalized times separates two "
+                f"observed ranges, {min(ratios[:split]):.2f}–{max(ratios[:split]):.2f} and "
+                f"{min(ratios[split:]):.2f}–{max(ratios[split:]):.2f}. "
+                "The change within a single particle count limits conclusions about scaling. ")
         repeat.set_xlabel("Resident measurement index")
         repeat.set_xticks(range(0, len(sequence), max(1, (len(sequence) + 7) // 8)))
         repeat.margins(x=.035)
@@ -223,23 +242,32 @@ def plot_cuda(directory, output):
         ]:
             times = np.array([[float(r["kernel_ms"]) for r in raw
                                if int(r["n"]) == n and r["mode"] == mode] for n in ns])
-            p25, median, p75 = np.quantile(ns[:, None]**2 / times / 1e6, [.25, .5, .75], axis=1)
+            throughput = ns[:, None]**2 / times / 1e6
             relative = np.array([next(float(r["relative_l2"]) for r in errors
                                       if r["mode"] == mode and int(r["n"]) == n) for n in ns])
             style = dict(color=color, marker=marker, mfc="white")
             handles.append(Line2D([], [], label=label, ls=line, **style))
             # Keep paired points legible at shared counts, without changing y values.
             centers = np.arange(len(ns))
-            positions = centers + (-.085 if mode in ("float32", "mixed") else .085)
-            speed.plot(positions[:connected], median[:connected], color=color, ls=line, zorder=1.8)
-            speed.errorbar(positions, median, yerr=[median - p25, p75 - median], capsize=2,
-                           ls="none", **style)
+            if connected:
+                positions = centers[:connected] + (-.085 if mode in ("float32", "mixed") else .085)
+                p25, median, p75 = np.quantile(throughput[:connected], [.25, .5, .75], axis=1)
+                speed.errorbar(positions, median, yerr=[median - p25, p75 - median], capsize=2,
+                               ls=line, **style)
             bias = {"kahan": -.10, "mixed": .10}.get(mode, 0.)
             # Put all connecting lines behind the open symbols of both close series.
             error.plot(centers + bias, relative, color=color, ls=line, zorder=1.8)
             error.plot(centers + bias, relative, ls="none", **style)
-            order = [i for i, name in enumerate(sequence) if name == mode]
-            repeat.plot(order, [ratios[i] for i in order], ms=3.35, ls="none", **style)
+            order = np.flatnonzero(np.array(sequence) == mode)
+            if split is None:
+                repeat.plot(order, ratios[order], ms=3.35, ls="none", **style)
+            else:
+                # Split by the actual measurement index. Mode order rotates between repeats.
+                for j, mask in enumerate((order < split, order >= split)):
+                    symbols = dict(style, mfc=color if j else "white")
+                    speed.plot(connected + j, np.median(throughput[-1, mask]), ms=4.6,
+                               ls="none", **symbols)
+                    repeat.plot(order[mask], ratios[order[mask]], ms=3.35, ls="none", **symbols)
             if mode == "float32":
                 base = relative
             elif mode in ("kahan", "mixed"):
@@ -259,13 +287,12 @@ def plot_cuda(directory, output):
                    bbox_to_anchor=(.5, .015), columnspacing=1.8, handletextpad=.5)
         caption = (
             f"{meta['gpu']}, direct Plummer sums at softening {meta['eps']}, G=M=a=1. "
-            "Panel a counts N² ordered interactions including the zero diagonal. "
-            f"Markers and bars show median and interquartile range across {meta['repeats']} "
-            "resident CUDA event measurements. Compilation, validation, transfers and integration "
+            f"Panel a counts N² ordered interactions including the zero diagonal. {summary}"
+            "Compilation, validation, transfers and integration "
             "are excluded. Panel b compares all acceleration components with a blocked NumPy FP64 "
             "reference for one shared seeded realization per N. Panel c divides each mode's kernel "
             "times on the largest fixture by its first timed repeat. Indices give the order of "
-            f"resident GPU measurements from zero. {timing_note}"
+            "resident GPU measurements from zero. "
             "Panel d resolves the two nearly coincident curves in b by dividing the ordinary "
             "FP32 error by each alternative's error. Higher ratios in d indicate closer agreement "
             "with the same reference. Markers in a, b and d are offset within each particle "

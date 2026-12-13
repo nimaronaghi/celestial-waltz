@@ -24,8 +24,24 @@ class TestExperiments(unittest.TestCase):
             self.assertEqual(first["particles"], second["particles"])
             self.assertEqual(first["config"], second["config"])
             self.assertEqual(first["config"]["seed"], 42)
+            self.assertEqual(first["config"]["initial"], "plummer")
             self.assertEqual(len(first["particles"]), 8)
             self.assertIn("diagnostics", first)
+
+    def test_optional_commands_explain_missing_dependencies(self):
+        missing = ModuleNotFoundError("No module named 'numpy'", name="numpy")
+        with patch("celestial_waltz.cli.import_module", side_effect=missing):
+            for command, dependencies in (("encounter", "study"), ("film", "film"),
+                                          ("trajectory-precision", "cuda"), ("plate", "study,plot")):
+                output = io.StringIO()
+                with contextlib.redirect_stdout(output):
+                    self.assertEqual(main([command, "--help"]), 0)
+                self.assertIn(f'.[{dependencies}]', output.getvalue())
+                self.assertIn(f'celestial-waltz[{dependencies}] @ git+', output.getvalue())
+            error = io.StringIO()
+            with contextlib.redirect_stderr(error), self.assertRaises(SystemExit):
+                main(["encounter", "--backend", "cuda"])
+            self.assertIn(".[cuda]", error.getvalue())
 
     def test_invalid_simulation_does_not_write_output(self):
         with tempfile.TemporaryDirectory() as directory:

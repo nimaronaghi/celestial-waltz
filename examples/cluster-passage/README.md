@@ -1,6 +1,6 @@
 # A close passage of two star clusters
 
-[Project overview](../../README.md) · [Full movie (MP4)](https://raw.githubusercontent.com/nimaronaghi/celestial-waltz/main/examples/cluster-passage/passage.mp4) · [Frame measurements](separation.csv)
+[Project overview](../../README.md) · [Download full movie (MP4)](https://raw.githubusercontent.com/nimaronaghi/celestial-waltz/main/examples/cluster-passage/passage.mp4) · [Frame measurements](separation.csv)
 
 Follow the blue particles from the upper left to the upper right. The two
 clouds overlap in projection, then separate. A few blue particles travel

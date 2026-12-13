@@ -24,20 +24,33 @@ EXPERIMENTS = {
     "trajectory-precision": ("trajectory_precision", "Change force precision in a CUDA replay [cuda]"),
     "softening": ("study", "Predict and sample Plummer force errors [study]"),
     "cuda-benchmark": ("cuda_benchmark", "Time tiled direct gravity [cuda]"),
-    "study-figures": ("study_figures", "Plot saved force-resolution and CUDA data [plot]"),
+    "study-figures": ("study_figures", "Plot saved force-resolution and CUDA data [study,plot]"),
 }
 
 
 def main(argv=None):
     argv = list(sys.argv[1:] if argv is None else argv)
     if argv and argv[0] == "benchmark":
-        from benchmark import main as benchmark_main
+        from .benchmark import main as benchmark_main
         return benchmark_main(argv[1:])
     parser = argparse.ArgumentParser(description="Celestial Waltz: reproducible N-body experiments")
     if argv and argv[0] in EXPERIMENTS:
         try:
-            module, _ = EXPERIMENTS[argv[0]]
+            module, description = EXPERIMENTS[argv[0]]
             return import_module("." + module, __package__).main(argv[1:]) or 0
+        except ModuleNotFoundError as exc:
+            extra = description.rsplit("[", 1)[1].rstrip("]").split(" or ")[0]
+            if exc.name == "cupy" or "--backend=cuda" in argv or any(
+                    flag == "--backend" and value == "cuda" for flag, value in zip(argv, argv[1:])):
+                extra = "cuda"
+            hint = (f'Install the {extra} dependencies from the repository with '
+                    f'python -m pip install -e ".[{extra}]" '
+                    f'or use python -m pip install "celestial-waltz[{extra}] @ '
+                    'git+https://github.com/nimaronaghi/celestial-waltz.git"')
+            if "-h" in argv[1:] or "--help" in argv[1:]:
+                print(f"{argv[0]}: {description}\n{hint} to see the full options.")
+                return 0
+            parser.exit(2, f"error: {exc}. {hint}\n")
         except (ValueError, OSError, ImportError, RuntimeError, ArithmeticError) as exc:
             parser.exit(2, f"error: {exc}\n")
     parser.add_argument("--version", action="version", version=__version__)
@@ -51,7 +64,8 @@ def main(argv=None):
     simulate.add_argument("--seed", type=int, default=0)
     simulate.add_argument("--mode", choices=("direct", "bh"), default="bh")
     simulate.add_argument("--integrator", choices=("euler", "leapfrog", "rk4"), default="leapfrog")
-    simulate.add_argument("--initial", choices=("spiral", "plummer", "kuzmin", "two_galaxies"), default="spiral")
+    simulate.add_argument("--initial", choices=("spiral", "plummer", "kuzmin", "two_galaxies"),
+                          default="plummer", help="initial model (default: plummer)")
     simulate.add_argument("--output", type=Path, default=Path("results/simulation.json"))
     validate = commands.add_parser("validate", help="Reproduce the analytic two-body validation report")
     validate.add_argument("--output", type=Path, default=Path("results/two-body"))
@@ -75,7 +89,7 @@ def main(argv=None):
                 render_saved_report(args.validation, output=destination)
                 print(f"Exported validation PDF, SVG, PNG and caption to {destination}")
             if args.benchmark is not None:
-                from benchmark import plot_benchmark
+                from .benchmark import plot_benchmark
                 destination = args.output / "benchmark" if args.output else args.benchmark
                 plot_benchmark(args.benchmark, destination)
                 print(f"Exported benchmark PDF, SVG, PNG and caption to {destination}")

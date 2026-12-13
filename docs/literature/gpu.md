@@ -110,6 +110,12 @@ the FP32 result. The first difference measures input effects. The second
 isolates pair arithmetic and reduction. Hold $G$ and $\varepsilon$
 fixed at representable values or account for their rounding too.
 
+The [input-rounding check](../cuda.md#how-much-error-comes-from-rounding-the-inputs)
+applies this comparison to mixed precision. At 16,384 particles the relative
+change from rounded coordinates and squared softening was $3.09\times10^{-8}$.
+With those inputs matched, the remaining difference from the mixed kernel
+was $3.20\times10^{-8}$. Both effects matter for this snapshot.
+
 The [mixed mode](../../celestial_waltz/fields.py) addresses the last stage.
 It keeps FP32 inputs and pair arithmetic but uses FP64 accumulators. If an
 input separation has already rounded to zero, both FP32 and mixed mode
@@ -117,9 +123,13 @@ see the same coincident pair.
 
 The [four-mode benchmark](../cuda.md) also tests compensated FP32. At
 32,768 sources its relative error was within a factor of 1.18 of mixed
-precision on the same snapshot, with substantially less device time.
-This result depends on the device and input distribution. The comparison
-with FP64 includes coordinate rounding as well as arithmetic error.
+precision on the same snapshot. The [timings](../cuda.md#timing-shift-within-the-largest-fixture)
+shifted during this fixture. In the early group, median kernel times were
+4.02 ms for compensated FP32 and 51.79 ms for mixed precision. In the late
+group they were 7.35 ms and 105.90 ms. Compensation took less device time
+in both groups. These comparisons depend on the device and input
+distribution. The comparison with FP64 includes coordinate rounding as
+well as arithmetic error.
 
 ### Can precision change a grid minimum?
 
@@ -188,7 +198,7 @@ is to follow encounters that a collisionless field estimate smooths away.
 
 ### Tree traversal and multipoles
 
-The original [tensor tree](../../gpu_sim.py) branches in Python on tensor
+The [PyTorch tree](../../celestial_waltz/gpu_sim.py) branches in Python on tensor
 values. On CUDA, reading such a value on the host can force a wait for device
 work. Three designs show how much of the algorithm can move to the device.
 

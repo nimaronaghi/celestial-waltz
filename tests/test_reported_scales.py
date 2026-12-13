@@ -19,11 +19,13 @@ class TestReportedScales(unittest.TestCase):
     def test_precision_costs_and_timing_transition(self):
         times = rows("cuda/timings.csv")
         errors = rows("cuda/accuracy.csv")
-        for n, ratios in [(4096, (14.0, 1.38, 44.0)), (16384, (36.1, 1.45, 56.1)),
-                          (32768, (54.9, 1.64, 68.9))]:
+        for n, measurements, ratios in [(4096, slice(None), (14.0, 1.38, 44.0)),
+                                        (16384, slice(None), (36.1, 1.45, 56.1)),
+                                        (32768, slice(13), (54.9, 1.70, 65.7)),
+                                        (32768, slice(13, None), (54.9, 1.62, 69.1))]:
             error = {r["mode"]: float(r["relative_l2"]) for r in errors if int(r["n"]) == n}
-            elapsed = {mode: median(float(r["kernel_ms"]) for r in times
-                                    if int(r["n"]) == n and r["mode"] == mode)
+            block = [r for r in times if int(r["n"]) == n][measurements]
+            elapsed = {mode: median(float(r["kernel_ms"]) for r in block if r["mode"] == mode)
                        for mode in error}
             self.assertEqual((round(error["float32"] / error["kahan"], 1),
                               round(elapsed["kahan"] / elapsed["float32"], 2),

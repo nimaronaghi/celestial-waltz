@@ -66,9 +66,10 @@ def plot(directory, output):
                 ("inner_separation", "Inner regions", ORANGE, "--")):
             series = [[float(r[prefix + key]) for r in history]
                       for prefix in ("", "fine_", "quarter_")]
-            orbit.fill_between(times, list(map(min, zip(*series))), list(map(max, zip(*series))),
-                               color=color, alpha=.35, linewidth=0)
             orbit.plot(times, series[-1], label=label, c=color, ls=line)
+            orbit.fill_between(times, list(map(min, zip(*series))), list(map(max, zip(*series))),
+                               color=INK, alpha=.3, linewidth=0,
+                               label="Step range" if key == "inner_separation" else None)
         orbit.set_ylim(bottom=0)
         orbit.set_ylabel("3D separation, $d/a$")
 
@@ -111,7 +112,7 @@ def plot(directory, output):
                               (zoom, .275, .012), (ratio, .777, .012)):
             handles, labels = ax.get_legend_handles_labels()
             fig.legend(handles, labels, loc="lower center", bbox_to_anchor=(center, y),
-                       ncol=len(labels), columnspacing=1.05, handlelength=2., handletextpad=.42)
+                       ncol=len(labels), columnspacing=.85, handlelength=1.7, handletextpad=.4)
 
         return export_figure(fig, output / "checks", data_sources=list(dict.fromkeys(sources)),
             metadata=dict(title="A two-cloud passage and its numerical sensitivity",
@@ -120,7 +121,7 @@ def plot(directory, output):
                     f"t = {times[-1]:g}, with h = {follow['steps'][0]:.7g}. Blue shading marks "
                     f"the movie through t = {samples[-1]:g}. Panel a shows full centroids and "
                     "inner centers after iterative trimming to the central tenth. Curves use "
-                    "h/4 and the thin bands span all three steps, often within the line width. "
+                    "h/4 and the gray bands span all three steps, often within the line width. "
                     "Panel b shows RMS offsets D between matched particles for successive FP64 "
                     "step halvings and for plain and compensated FP32 forces relative to FP64 "
                     "at fixed h. State updates use FP64. Panel c enlarges the final fifth, "

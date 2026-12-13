@@ -16,7 +16,7 @@
     "svg",
     "png"
   ],
-  "caption": "Plummer force recovery with a single softening length, G=M=a=1. The inner and outer shells each contain 20% of the smooth mass. Panel a shows the largest fractional excess of mean squared vector acceleration error (MSE) over each shell\u2019s own grid minimum. Minimax minimizes this excess. The budget limits the expected whole-sphere increase to 5%. A finite sample can exceed it. Panels b and c compare that budget with the whole-sphere optimum. Diamonds show predictions at the softening selected separately on the grid for each N. Circles show the first run (seed 1729) and triangles the replication (seed 1730). Each CUDA run measures percentage changes in ensemble means from 512 independent source clouds per N and 128 probes per shell per cloud. Predictions and samples are offset within each N category. Bars show pointwise 95% paired bootstrap intervals. At N = 1,024 the whole-sphere prediction lies 0.0035 percentage points above the first-run interval. At N = 4,096 the whole-sphere prediction lies 0.02 percentage points below the first-run interval. At N = 65,536 the replicated whole-sphere estimate is +5.13% against a prediction of +4.88%. These static fields do not establish dynamical equilibrium.",
+  "caption": "Plummer force recovery with a single softening length, G=M=a=1. The inner and outer shells each contain 20% of the smooth mass. Panel a shows the largest fractional excess of mean squared vector acceleration error (MSE) over each shell\u2019s own grid minimum. Minimax minimizes this excess. The budget limits the expected whole-sphere increase to 5%. A finite sample can exceed it. Panels b and c compare that budget with the whole-sphere optimum. Diamonds show predictions at the softening selected separately on the grid for each N. Circles show the first run (seed 1729) and triangles the replication (seed 1730). Each CUDA run measures percentage changes in ensemble means from 512 independent source clouds per N and 128 probes per shell per cloud. Predictions and samples are offset within each N category. Bars show pointwise 95% paired bootstrap intervals. Their endpoints are estimates from 4,096 resamples and can vary with the draw. At N = 1,024 the whole-sphere prediction lies less than 0.01 percentage points above the first-run interval. At N = 4,096 the whole-sphere prediction lies about 0.02 percentage points below the first-run interval. At N = 65,536 the replicated whole-sphere estimate is +5.13% against a prediction of +4.88%. These static fields do not establish dynamical equilibrium.",
   "sources": [
     {
       "file": "study.json",
@@ -47,6 +47,6 @@
   "layout_warnings": [],
   "figure_metadata": {
     "title": "Plummer force resolution",
-    "renderer_sha256": "b173d7870c7d126c034a9248f81119151607d0f19366a21a60a4c57845a60205"
+    "renderer_sha256": "3bbb2a1b7f1cf6da3e990c29807356e579d29ed5d4385ba455d3b40f3e11ba1a"
   }
 }

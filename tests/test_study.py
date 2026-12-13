@@ -32,6 +32,28 @@ def read(path):
 
 
 class TestPublishedData(unittest.TestCase):
+    def test_rounding_check_uses_same_fixtures_and_cuda_errors(self):
+        base = ROOT / "examples" / "cuda"
+        manifest = base / "benchmark.json"
+        fixtures = json.loads(manifest.read_text(encoding="utf-8"))["fixture_sha256"]
+        reference = {(r["n"], r["mode"]): float(r["relative_l2"])
+                     for r in read(base / "accuracy.csv")}
+        rows = read(base / "input_rounding.csv")
+        self.assertEqual([r["n"] for r in rows], ["4096", "16384"])
+        for row in rows:
+            n = row["n"]
+            self.assertEqual(row["fixture_sha256"], fixtures[n])
+            for key, path in (("script_sha256", base / "input_rounding.py"),
+                              ("benchmark_sha256", manifest)):
+                self.assertEqual(row[key], hashlib.sha256(path.read_bytes()).hexdigest())
+            self.assertEqual(float(row["mixed"]), reference[n, "mixed"])
+            self.assertEqual(float(row["cuda_fp64"]), reference[n, "float64"])
+            # The signed vector errors sum. Their norms obey both triangle bounds.
+            inputs, residual, total = (float(row[key]) for key in
+                                       ("both_eps2_32", "mixed_minus_both_eps2_32", "mixed"))
+            self.assertLessEqual(abs(inputs - residual), total)
+            self.assertLessEqual(total, inputs + residual)
+
     def test_replication_uses_same_theory_and_independent_draws(self):
         directory = DATA / "replication"
         original, repeat = (json.loads((p / "study.json").read_text(encoding="utf-8"))

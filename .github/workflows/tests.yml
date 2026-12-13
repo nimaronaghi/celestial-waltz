@@ -8,7 +8,7 @@ jobs:
     strategy:
       matrix:
         os: [ubuntu-latest, windows-latest]
-        python: ['3.10', '3.12']
+        python: ['3.10', '3.11', '3.12', '3.13']
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v6
@@ -31,10 +31,16 @@ jobs:
         with:
           python-version: '3.12'
       - run: python -m pip install '.[plot,study,film]'
+      - name: Compile all four GPU kernels to PTX on a CPU runner
+        run: |
+          python -m pip install 'nvidia-cuda-nvrtc-cu12==12.9.86'
+          python -m scripts.check_nvrtc
       - run: python -m unittest tests.test_plotting tests.test_figure_checks tests.test_illustrations -v
       - run: python -m unittest tests.test_fields tests.test_softening tests.test_study -v
+      - run: python examples/softening/bootstrap_check.py
       - run: python -m unittest tests.test_encounter tests.test_film tests.test_passage tests.test_sensitivity -v
       - run: python -m unittest tests.test_sensitivity_figure tests.test_plate tests.test_published_figures -v
+      - run: python -m unittest tests.test_study_figures tests.test_replay_field -v
       - run: celestial-waltz encounter --count 16 --intervals 12 --refine --output results/trajectory
       - run: celestial-waltz film --input results/trajectory --output results/figures/encounter
       - run: celestial-waltz passage --input results/trajectory --backend cpu --until 2 --output results/passage
@@ -44,9 +50,11 @@ jobs:
       - run: celestial-waltz softening --backend cpu --quick --output results/smoke
       - run: celestial-waltz study-figures --study examples/softening --cuda examples/cuda --output results/figures
       - run: celestial-waltz profile --output results/figures
-      - name: Confirm the wheel includes CUDA source
+      - name: Check the installed CLI and CUDA source outside the checkout
         working-directory: ${{ runner.temp }}
-        run: python -c "import importlib.resources as r; assert r.files('celestial_waltz').joinpath('gravity.cu').is_file()"
+        run: |
+          python -c "import importlib.resources as r; assert r.files('celestial_waltz').joinpath('gravity.cu').is_file()"
+          celestial-waltz benchmark --counts 8 --repeats 1 --output wheel-test
       - run: celestial-waltz figures --validation examples/validation --benchmark examples/force-benchmark --output results/figures
       - run: python generate_images.py --from-csv images --output results/figures/gallery
       - uses: actions/upload-artifact@v7

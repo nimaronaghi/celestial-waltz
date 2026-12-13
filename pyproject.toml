@@ -28,7 +28,7 @@ Repository = "https://github.com/nimaronaghi/celestial-waltz"
 
 [tool.setuptools]
 packages = ["celestial_waltz"]
-py-modules = ["nbody", "recorder", "benchmark", "gpu_sim"]
+py-modules = ["nbody"]
 
 [tool.setuptools.package-data]
 celestial_waltz = ["gravity.cu"]

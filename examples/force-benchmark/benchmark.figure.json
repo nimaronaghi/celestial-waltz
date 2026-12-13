@@ -16,22 +16,22 @@
     "svg",
     "png"
   ],
-  "caption": "Small-N CPU check. Direct summation had a lower median time at every tested count. These measurements do not locate a crossover. Both solvers receive the same seeded fixture at each count. (a) Median elapsed wall-clock time with error bars spanning the 25th to 75th percentiles (linearly interpolated sample quantiles). Intervals may be smaller than the markers. Timing spread describes execution variability. (b) Median Barnes-Hut RMS acceleration error relative to direct summation, expressed as 100 times the RMS norm of the acceleration difference divided by the RMS norm of the direct acceleration. Each point represents one fixture. Repeated timings reuse its positions. Particle counts were 32, 64, 128, 256. Parameters were seed=42, theta=0.5, softening eps=0.05, G=1.0 and total mass=1.0. Each solver used 5 repeats per count after 1 untimed warmup. The fixture was a uniform cube [-1, 1]^3, zero velocity, equal particle masses. Timings cover CPU acceleration evaluation, including Barnes-Hut tree construction and excluding initialization, integration, error calculation, plotting and I/O. Connecting lines in panel (a) guide the eye.",
+  "caption": "CPU force benchmark. Direct summation was faster at N = 1,024 and Barnes-Hut at N = 2,048 by median time. This bracket depends on the specific fixtures, implementation and machine. Both solvers receive the same seeded fixture at each count. (a) Median elapsed wall-clock time with error bars spanning the 25th to 75th percentiles (linearly interpolated sample quantiles). The two series are offset horizontally by 3 pt on either side of each count. Intervals may be smaller than the markers. Timing spread describes execution variability. (b) Median Barnes-Hut RMS acceleration error relative to direct summation, expressed as 100 times the RMS norm of the acceleration difference divided by the RMS norm of the direct acceleration. Each point represents one fixture. Repeated timings reuse its positions. Particle counts were 32, 64, 128, 256, 512, 1024, 2048, 4096. Parameters were seed=42, theta=0.5, softening eps=0.05, G=1.0 and total mass=1.0. Each solver used 5 repeats per count after 1 untimed warmup. The fixture was a uniform cube [-1, 1]^3, zero velocity, equal particle masses. Timings cover CPU acceleration evaluation, including Barnes-Hut tree construction and excluding initialization, integration, error calculation, plotting and I/O. Connecting lines in panel (a) guide the eye.",
   "sources": [
     {
       "file": "raw_timings.csv",
-      "sha256": "f43946f257daed7b93dd0d5c2af8685f00dd13ca9e5f65a8bd57ef7fcf8a8891"
+      "sha256": "ff1871c9ad000a966570a5eea6e26e0ebca8e847cc5d7627af345451c73214f7"
     },
     {
       "file": "metadata.json",
-      "sha256": "4242f6c823b0f186bf11bb4ca2c85592b726e963ec123dbee6efff7bce42c8df"
+      "sha256": "77aa45870778ece76a15e78ae2f3cd16b8f5cc643214221c098b6bec3752273f"
     }
   ],
   "style_source_sha256": "41173273190afd37f1d5a2d23f5836800dbb2097cba475eb3df8ec64bd1dd956",
   "layout_warnings": [],
   "figure_metadata": {
     "figure_type": "benchmark_runtime_and_accuracy",
-    "renderer_source_sha256": "d0d306cfcccbb410277e04d0db37871a0f40c8ecfbb75476639f82128f5a5466",
+    "renderer_source_sha256": "9af245223afc9f9a0f7d8e0fa11a9b3583a5464285e3dfd6549a5f175208b809",
     "runtime_statistic": "median with 25th--75th percentile interval",
     "quantile_method": "linear interpolation",
     "time_unit": "ms",
@@ -43,7 +43,11 @@
         32,
         64,
         128,
-        256
+        256,
+        512,
+        1024,
+        2048,
+        4096
       ],
       "repeats": 5,
       "seed": 42,
@@ -58,78 +62,142 @@
     "benchmark_environment": {
       "python_version": "3.12.14 (main, Aug 25 2026, 14:01:42) [MSC v.1944 64 bit (AMD64)]",
       "python_implementation": "CPython",
-      "platform": "Windows-11-10.0.26200-SP0",
+      "platform": "Windows-11-10.0.26300-SP0",
       "machine": "AMD64",
       "processor": "Intel64 Family 6 Model 183 Stepping 1, GenuineIntel",
       "logical_cpu_count": 24
     },
-    "benchmark_created_at_utc": "2026-10-07T06:49:59.598474+00:00",
-    "benchmark_package_version": "0.2.0",
+    "benchmark_created_at_utc": "2026-12-13T08:08:11.574776+00:00",
+    "benchmark_package_version": "0.3.0",
     "solver_source_sha256": "f1d81f45825781f7041e11e4fcb4daad6fdaa460957483372b601c37059f8a13",
     "plotted_values": [
       {
         "n_particles": 32,
         "mode": "direct",
-        "q25_milliseconds": 0.3176000318489969,
-        "median_milliseconds": 0.3233000170439482,
-        "q75_milliseconds": 0.32430002465844154,
+        "q25_milliseconds": 0.3084000200033188,
+        "median_milliseconds": 0.3085000207647681,
+        "q75_milliseconds": 0.31460000900551677,
         "median_error_percent": 0.0
       },
       {
         "n_particles": 64,
         "mode": "direct",
-        "q25_milliseconds": 1.182100037112832,
-        "median_milliseconds": 1.1831999872811139,
-        "q75_milliseconds": 1.201900013256818,
+        "q25_milliseconds": 1.0853999992832541,
+        "median_milliseconds": 1.1365000391378999,
+        "q75_milliseconds": 1.1440999805927277,
         "median_error_percent": 0.0
       },
       {
         "n_particles": 128,
         "mode": "direct",
-        "q25_milliseconds": 4.573899961542338,
-        "median_milliseconds": 4.651500028558075,
-        "q75_milliseconds": 4.8093999503180385,
+        "q25_milliseconds": 4.452599969226867,
+        "median_milliseconds": 4.454999987501651,
+        "q75_milliseconds": 4.482799966353923,
         "median_error_percent": 0.0
       },
       {
         "n_particles": 256,
         "mode": "direct",
-        "q25_milliseconds": 18.241900019347668,
-        "median_milliseconds": 18.591500003822148,
-        "q75_milliseconds": 18.862000026274472,
+        "q25_milliseconds": 17.879599996376783,
+        "median_milliseconds": 17.98220002092421,
+        "q75_milliseconds": 18.371500016655773,
+        "median_error_percent": 0.0
+      },
+      {
+        "n_particles": 512,
+        "mode": "direct",
+        "q25_milliseconds": 71.00280001759529,
+        "median_milliseconds": 73.3897999743931,
+        "q75_milliseconds": 74.34900000225753,
+        "median_error_percent": 0.0
+      },
+      {
+        "n_particles": 1024,
+        "mode": "direct",
+        "q25_milliseconds": 286.4691000431776,
+        "median_milliseconds": 287.5781999900937,
+        "q75_milliseconds": 289.9332999950275,
+        "median_error_percent": 0.0
+      },
+      {
+        "n_particles": 2048,
+        "mode": "direct",
+        "q25_milliseconds": 1150.3555999952368,
+        "median_milliseconds": 1155.5700000026263,
+        "q75_milliseconds": 1156.2000999692827,
+        "median_error_percent": 0.0
+      },
+      {
+        "n_particles": 4096,
+        "mode": "direct",
+        "q25_milliseconds": 4718.694200040773,
+        "median_milliseconds": 4770.443499961402,
+        "q75_milliseconds": 5336.158899997827,
         "median_error_percent": 0.0
       },
       {
         "n_particles": 32,
         "mode": "bh",
-        "q25_milliseconds": 2.3282000329345465,
-        "median_milliseconds": 2.3332000127993524,
-        "q75_milliseconds": 2.348100009839982,
+        "q25_milliseconds": 2.3987999884411693,
+        "median_milliseconds": 2.447000006213784,
+        "q75_milliseconds": 2.500400005374104,
         "median_error_percent": 0.7732110090019306
       },
       {
         "n_particles": 64,
         "mode": "bh",
-        "q25_milliseconds": 7.0038000121712685,
-        "median_milliseconds": 7.009599998127669,
-        "q75_milliseconds": 7.034299953375012,
+        "q25_milliseconds": 7.278000004589558,
+        "median_milliseconds": 7.281900034286082,
+        "q75_milliseconds": 7.322799996472895,
         "median_error_percent": 0.5487015681264119
       },
       {
         "n_particles": 128,
         "mode": "bh",
-        "q25_milliseconds": 20.52630000980571,
-        "median_milliseconds": 20.574200025293976,
-        "q75_milliseconds": 20.591999986208975,
+        "q25_milliseconds": 20.725199952721596,
+        "median_milliseconds": 20.77190001728013,
+        "q75_milliseconds": 21.006599999964237,
         "median_error_percent": 0.9292138807248407
       },
       {
         "n_particles": 256,
         "mode": "bh",
-        "q25_milliseconds": 57.94259998947382,
-        "median_milliseconds": 57.96649999683723,
-        "q75_milliseconds": 58.32090001786128,
+        "q25_milliseconds": 58.91119997249916,
+        "median_milliseconds": 61.62689998745918,
+        "q75_milliseconds": 67.94570002239197,
         "median_error_percent": 0.7732937412527172
+      },
+      {
+        "n_particles": 512,
+        "mode": "bh",
+        "q25_milliseconds": 160.77979997498915,
+        "median_milliseconds": 161.74439998576418,
+        "q75_milliseconds": 163.25809998670593,
+        "median_error_percent": 0.6309711672915501
+      },
+      {
+        "n_particles": 1024,
+        "mode": "bh",
+        "q25_milliseconds": 412.7742999698967,
+        "median_milliseconds": 418.70310000376776,
+        "q75_milliseconds": 420.55609996896237,
+        "median_error_percent": 0.528686612020761
+      },
+      {
+        "n_particles": 2048,
+        "mode": "bh",
+        "q25_milliseconds": 1053.2240000320598,
+        "median_milliseconds": 1065.3346999897622,
+        "q75_milliseconds": 1074.0792999858968,
+        "median_error_percent": 0.43893815106681155
+      },
+      {
+        "n_particles": 4096,
+        "mode": "bh",
+        "q25_milliseconds": 2760.152900009416,
+        "median_milliseconds": 3152.126800036058,
+        "q75_milliseconds": 3297.4603999755345,
+        "median_error_percent": 0.37540658897104207
       }
     ]
   }

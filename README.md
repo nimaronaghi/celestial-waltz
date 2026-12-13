@@ -20,7 +20,7 @@ view](docs/encounter.md), a circle and square mark each group's center of
 mass. The graph tracks their three-dimensional separation, including
 particles that leave the picture.
 
-[Wide-screen movie (12 s, 18 MB)](https://raw.githubusercontent.com/nimaronaghi/celestial-waltz/main/examples/cluster-passage/passage.mp4) · [Annotated movie (1080p, 14 MB)](https://raw.githubusercontent.com/nimaronaghi/celestial-waltz/main/examples/encounter/encounter.mp4) · [Three snapshots](examples/cluster-passage/sequence.png) · [Frame data](examples/encounter/diagnostics.csv)
+[Download wide-screen movie (12 s, 18 MB)](https://raw.githubusercontent.com/nimaronaghi/celestial-waltz/main/examples/cluster-passage/passage.mp4) · [Download annotated movie (1080p, 14 MB)](https://raw.githubusercontent.com/nimaronaghi/celestial-waltz/main/examples/encounter/encounter.mp4) · [Three snapshots](examples/cluster-passage/sequence.png) · [Frame data](examples/encounter/diagnostics.csv)
 
 ## How much does the timestep change the movie?
 
@@ -50,10 +50,16 @@ are only 10⁻⁷ units apart, with a third 10¹⁰ units away. Shifting the ori
 to build the tree can round the close pair to the same location. The solver
 keeps the original coordinates for pair forces.
 
+**When does the tree pay off?** In this [CPU benchmark](docs/numerical-methods.md#force-accuracy-and-timing-experiment),
+direct summation was faster through 1,024 particles. Barnes–Hut was faster at
+2,048 and 4,096. The crossover depends on the particle distribution, tree
+opening criterion and machine.
+
 ## GPU performance and precision
 
 **Does more accurate summation change the motion?** Four replays of the
-16,384-particle encounter vary only how the GPU computes forces.
+16,384-particle encounter vary only how the GPU computes forces. All
+position and velocity updates stay in double precision (FP64).
 Kahan summation carries a rounding correction into the next addition.
 It reduced the final root mean square position difference from the
 double-precision replay by a factor of **6.36** compared with ordinary
@@ -66,7 +72,9 @@ from double to ordinary single precision for forces.
 The direct kernel loads 128 source particles at a time. Each thread sums
 one target's acceleration without materializing an entire matrix of pairs.
 At 32,768 particles the FP32 input and output arrays occupy **1.25 MiB**.
-A displacement tensor alone would take **12 GiB**.
+A displacement tensor alone would take **12 GiB**. The [replay code](celestial_waltz/replay_field.py)
+keeps mass and softening on the GPU, reuses its buffers and uploads
+positions once per force evaluation.
 
 On a separate 16,384-particle benchmark on an RTX 5060 Laptop GPU,
 compensated FP32 summation reduced relative force error by a factor of
@@ -78,9 +86,9 @@ integration, diagnostics and storage.
 
 ![Performance and agreement with the CPU reference across four CUDA modes](examples/cuda/precision.png)
 
-The bars in panel (a) span the middle half of nine timed repeats on one snapshot per size.
-At 32,768 particles, [timings shifted sharply during the run](docs/cuda.md#timing-shift-within-the-largest-fixture).
-That point cannot establish how performance scales with size.
+Through 16,384 particles, bars in panel (a) span the middle half of nine
+repeats on one snapshot per size. At 32,768, [timings shifted sharply during the run](docs/cuda.md#timing-shift-within-the-largest-fixture).
+Open and filled symbols show the early and late medians separately.
 
 [Measurement protocol](docs/cuda.md) · [Raw timings](examples/cuda/timings.csv) · [GPU literature](docs/literature/gpu.md)
 
@@ -89,8 +97,9 @@ That point cannot establish how performance scales with size.
 A nearby particle can dominate a force estimate. Softening reduces that
 noise but distorts the average field. A separate **static** experiment
 asks how to pick a single softening length for a smooth Plummer sphere
-when accuracy in the outskirts matters. Its known gravitational field lets us
-measure the error directly.
+when accuracy in the outskirts matters. We compare the estimate with the
+known gravitational field at independently drawn test points. The errors
+on the particles that generate the field follow a [different formula](docs/literature/softening.md).
 
 ![Absolute and percentage changes in predicted force error by distance from the center](examples/softening/profile.png)
 
