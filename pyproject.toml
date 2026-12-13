@@ -18,6 +18,7 @@ recording = ["Pillow>=10", "numpy>=1.24"]
 gpu = ["torch>=2.2"]
 study = ["numpy>=1.26"]
 cuda = ["numpy>=1.26", "cupy-cuda12x[ctk]>=14,<15"]
+film = ["numpy>=1.26", "Pillow>=10", "scipy>=1.11", "matplotlib>=3.7", "imageio-ffmpeg>=0.6,<0.7"]
 
 [project.scripts]
 celestial-waltz = "celestial_waltz.cli:main"

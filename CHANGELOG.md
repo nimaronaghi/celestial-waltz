@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased
+
+- Add a two-cloud encounter movie and time series. Reproduce the same
+  leapfrog calculation on NumPy or CUDA, and compare a second timestep
+  at identical epochs. Render a movie with the optional `film` extra.
+- Check trajectory, rendering and conservation diagnostics in CI.
+
 ## 0.3.0 — Plummer force resolution and CUDA gravity
 
 - Compute expected acceleration error by mass shell with a fixed-count

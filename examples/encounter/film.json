@@ -1,0 +1,30 @@
+{
+  "epochs": 289,
+  "fps": 24,
+  "stills": {
+    "start": 0,
+    "closest": 138,
+    "end": 288
+  },
+  "projection": "xy",
+  "pixels_per_a": 78,
+  "field_pixels": [
+    1320,
+    1080
+  ],
+  "matplotlib": "3.11.2",
+  "pillow": "13.0.0",
+  "scipy": "1.18.1",
+  "numpy": "2.5.5",
+  "ffmpeg": "7.1-essentials_build-www.gyan.dev",
+  "renderer_sha256": "c3d19bb38eaa5d279c684ae421363fdee88a25123b6be06b9f28b2ecdeb6b15a",
+  "sha256": {
+    "closest.png": "3dcf413cd1b0ab963593e73f769c988e4b09cb164d120493e0af6d30070160ca",
+    "diagnostics.csv": "9b131152328e985da5203ba1f1ddf99cda7823ef1c060d0b2627f49a8af187b2",
+    "encounter.mp4": "9a81558a49f6ddaea0fc0bc2a8a83d83c2f15a8e61fac583355df21c33c85837",
+    "end.png": "e426e3ece5fc6c1899d39c7db141ecc86a3fe910870e10dd553287933325ca4f",
+    "preview.gif": "8a1a121636bd005359f5694b03f952e81191a1004e3b5f05aef65d84bc430508",
+    "run.json": "029d7c345b149ce7412773edde6e274df1b628d6cc43e723f4d5f63d795782be",
+    "start.png": "0c7f504997e5cea3548a2b6f48bee9c8176663463db46565856208433ba3ef3c"
+  }
+}
