@@ -1,10 +1,107 @@
 # Numerical methods and verification
 
-Celestial Waltz implements Newtonian particle dynamics in Python. The examples
-below assess two distinct properties: integration error against an analytic
-circular orbit, and the cost and force error of a Barnes–Hut approximation.
-They verify specific numerical behavior; they do not establish a new physical
-result or validate a model of an observed galaxy.
+[Project overview](../README.md) · [Orbit check](#analytic-circular-binary-experiment) · [CPU benchmark](#force-accuracy-and-timing-experiment) · [Physics tests](physics-verification.md)
+
+The [CPU simulator](../nbody.py) evolves particles under Newtonian gravity.
+Two experiments isolate different sources of error. The circular binary
+uses direct forces so we can see how the timestep affects an orbit. The
+benchmark holds positions fixed so we can measure the cost and error of
+grouping distant particles in a tree.
+
+## Setup
+
+Start in the repository root with Python 3.10 or later. The core has no
+third-party runtime dependencies. An editable install adds the
+`celestial-waltz` command. Create and activate an environment for your shell.
+
+**Windows PowerShell**
+
+```powershell
+python -m venv .venv
+.\.venv\Scripts\Activate.ps1
+```
+
+**Linux or macOS**
+
+```bash
+python3 -m venv .venv
+source .venv/bin/activate
+```
+
+For the CPU experiments and plots below, run the following in that environment.
+
+```bash
+python -m pip install -e ".[plot]"
+```
+
+Use `python -m pip install -e .` for the core alone and omit `--plot`.
+For the [field study](force-resolution.md#reproduce-or-extend-the-experiment),
+install `.[study,plot]` to include NumPy. All CLI examples also work with
+`python -m celestial_waltz` in place of `celestial-waltz`.
+
+## Run a simulation
+
+```bash
+celestial-waltz simulate --initial plummer --particles 64 --steps 100 --dt 0.001 --seed 42 --mode bh --output results/simulation.json
+```
+
+Open `results/simulation.json` to inspect the configuration, final particle
+states and changes in energy, momentum and angular momentum. The seed fixes
+the initial draw. The elapsed time depends on the machine. Try `--mode direct`
+with the same seed and a different output file to compare the two solvers.
+The default integrator is leapfrog. Use `--integrator rk4` or
+`--integrator euler` to change it.
+
+Each generated particle has mass one, so this example has total mass 64.
+The [static field study](force-resolution.md#what-was-compared) keeps total
+mass fixed at one. Both use dimensionless units. The `spiral`, `kuzmin` and
+`two_galaxies` options produce illustrative starting states. For
+`two_galaxies`, `--particles` counts particles **per galaxy**.
+See [initial conditions and units](physics-verification.md#other-initial-conditions-and-units)
+for the physical assumptions.
+
+### Supply your own particles
+
+This example uses the same initial state as the circular orbit check below.
+`BarnesHutSimulation` copies its input particles, so you can reuse the pair
+when comparing timesteps or integrators. Legacy imports from `nbody` still work.
+
+```python
+from math import tau
+from celestial_waltz import BarnesHutSimulation, Particle
+
+pair = [
+    Particle(-0.5, 0, 0, 0, -0.5, 0, mass=0.5),
+    Particle(0.5, 0, 0, 0, 0.5, 0, mass=0.5),
+]
+sim = BarnesHutSimulation(
+    particles=pair, dt=tau / 256, eps=0, mode="direct", integrator="leapfrog"
+)
+diagnostics = sim.run(3 * 256, verbose=False)
+print(sim.particles[0])
+print(diagnostics["relative_energy_error"])
+```
+
+The printed energy error compares the endpoints. In the
+[saved trajectory](../examples/validation/leapfrog_trajectory.csv) it is
+$2.45\times10^{-14}$ after three orbits, yet the largest relative energy
+error during the run is $9.06\times10^{-8}$. The
+[validation report](../examples/validation/report.json) checks the maximum
+so that a return close to the initial energy cannot hide earlier deviations.
+
+### Viewer and optional tensor solver
+
+Run `python galaxy_gui.py` from a checkout with Tkinter and a graphical
+display. The [notebook](../example.ipynb) shows how to launch the viewer
+and save particle positions with [SimulationRecorder](../recorder.py).
+The historical images and animations illustrate the initial conditions.
+
+The [PyTorch solver](../gpu_sim.py) uses symplectic Euler. Install it with
+`python -m pip install -e ".[gpu]"`. To exercise its tree on the CPU, run
+`python gpu_sim.py --particles 32 --iterations 2 --seed 42 --mode bh --device cpu`.
+The script runs silently. The direct mode allocates pairwise tensors and
+the tree traverses Python objects. The [CUDA field benchmark](cuda.md)
+uses a separate CuPy kernel and the `cuda` extra.
 
 ## Equations and numerical implementation
 
@@ -60,7 +157,7 @@ $$
 \mathbf x_1(t)=\left[-\frac12\cos t,-\frac12\sin t,0\right].
 $$
 
-Both integrators evolve this fixture with direct summation for three periods,
+Leapfrog and RK4 evolve this fixture with direct summation for three periods,
 using 64, 128, and 256 steps per period. The experiment records the first
 particle's position error, total energy, linear momentum, and angular momentum
 after each completed step. Figure axes use $t/P$, the normalized timestep
@@ -179,7 +276,7 @@ To redraw the figures from the saved experiment files without changing the
 measurements, install the plotting extra and run:
 
 ```bash
-celestial-waltz figures --validation examples/validation --benchmark examples/force-benchmark
+celestial-waltz figures --validation examples/validation --benchmark examples/force-benchmark --output results/figures
 ```
 
 To collect new numerical results, use fresh output directories:
@@ -189,9 +286,12 @@ celestial-waltz validate --output results/two-body --plot
 celestial-waltz benchmark --counts 32 64 128 256 --repeats 5 --seed 42 --theta 0.5 --output results/force-benchmark --plot
 ```
 
-The [figure guide](figure-guide.md) describes physical sizing, export formats,
-caption conventions, and provenance. Input data, plotting changes, and new
-measurements should remain distinguishable when comparing revisions.
+The [figure guide](figure-guide.md) maps the exports to their source tables.
+For the validation run, check `report.json` and `convergence.csv` first. A
+failed validation returns a nonzero exit status. The benchmark records each
+timing in `raw_timings.csv` and the configuration and summaries in
+`metadata.json`. Use a different `--theta` to see how the tree's opening
+criterion affects accuracy and cost.
 
 The circular binary tests a smooth two-body problem. It does not verify
 arbitrary many-body trajectories, close encounters, long-duration dynamics, or
