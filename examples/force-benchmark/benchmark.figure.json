@@ -1,22 +1,22 @@
 {
   "schema_version": 1,
-  "package_version": "0.2.0",
+  "package_version": "0.3.0",
   "python_version": "3.12.14",
   "matplotlib_version": "3.11.2",
-  "style": "celestial-waltz research house style",
+  "style": "Celestial Waltz astronomy figures",
   "font": "STIXGeneral",
   "math_font": "STIX",
   "base_font_pt": 8,
   "axes_label_font_pt": 9,
   "width_mm": 183.0,
-  "height_mm": 85.0,
+  "height_mm": 80.0,
   "png_dpi": 600,
   "formats": [
     "pdf",
     "svg",
     "png"
   ],
-  "caption": "Direct summation and Barnes-Hut force evaluation on identical seeded, fixed-total-mass particle fixtures. (a) Median elapsed wall-clock time with error bars spanning the 25th to 75th percentiles (linear-interpolated sample quantiles). Timing spread describes execution variability, not physical uncertainty. (b) Median normalized RMS acceleration error relative to direct summation, expressed as a percentage: 100 times the RMS norm of the acceleration difference divided by the RMS norm of the direct acceleration. The direct reference is zero on the linear accuracy axis. Particle counts: 32, 64, 128, 256; seed=42; theta=0.5; softening eps=0.05; G=1.0; total mass=1.0; 5 repeats per solver and count; 1 untimed warmup per solver. Fixture: uniform cube [-1, 1]^3; zero velocity; equal particle masses. Scope: CPU acceleration evaluation; includes Barnes-Hut tree construction; excludes initialization, integration, error calculation, plotting and I/O. Connecting lines are visual guides, not fitted scaling laws.",
+  "caption": "Direct summation and Barnes-Hut force evaluation on identical seeded, fixed-total-mass particle fixtures. (a) Median elapsed wall-clock time with error bars spanning the 25th to 75th percentiles (linearly interpolated sample quantiles). Intervals may be smaller than the markers. Timing spread describes execution variability. (b) Median normalized RMS acceleration error relative to direct summation, expressed as 100 times the RMS norm of the acceleration difference divided by the RMS norm of the direct acceleration. The direct reference is zero on the linear accuracy axis. Particle counts were 32, 64, 128, 256. Parameters were seed=42, theta=0.5, softening eps=0.05, G=1.0 and total mass=1.0. Each solver used 5 repeats per count after 1 untimed warmup. The fixture was a uniform cube [-1, 1]^3, zero velocity, equal particle masses. Timings cover CPU acceleration evaluation, including Barnes-Hut tree construction and excluding initialization, integration, error calculation, plotting and I/O. Connecting lines guide the eye.",
   "sources": [
     {
       "file": "raw_timings.csv",
@@ -27,10 +27,11 @@
       "sha256": "4242f6c823b0f186bf11bb4ca2c85592b726e963ec123dbee6efff7bce42c8df"
     }
   ],
-  "style_source_sha256": "5b071019823e03a7ccfe2dde242a84fac19c71794c4beb8107c6282dea612d12",
+  "style_source_sha256": "3d4515446280680969d21e30489b0b3b1ce6a7638490e068ee71e2fdaab84a65",
+  "layout_warnings": [],
   "figure_metadata": {
     "figure_type": "benchmark_runtime_and_accuracy",
-    "renderer_source_sha256": "81508a3eee0f20a4e8b77dde8534a5ecaab784d6d4bfff69cd7fca09381550c5",
+    "renderer_source_sha256": "9358be3cae9b94116554e4058348dc007388c559ee0364d0b4c3ed0a5e209284",
     "runtime_statistic": "median with 25th--75th percentile interval",
     "quantile_method": "linear interpolation",
     "time_unit": "ms",
@@ -63,6 +64,7 @@
       "logical_cpu_count": 24
     },
     "benchmark_created_at_utc": "2026-10-07T06:49:59.598474+00:00",
+    "benchmark_package_version": "0.2.0",
     "solver_source_sha256": "f1d81f45825781f7041e11e4fcb4daad6fdaa460957483372b601c37059f8a13",
     "plotted_values": [
       {

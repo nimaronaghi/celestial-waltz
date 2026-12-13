@@ -2,7 +2,7 @@
 
 [Overview](../README.md) · [1080p movie](../examples/encounter/encounter.mp4) · [Measurements](../examples/encounter/diagnostics.csv) · [Run configuration](../examples/encounter/run.json)
 
-Two spherical particle clouds pass close to each other under their mutual gravity. The colors retain the identity of each particle's starting cloud. Watch the rings as the bright centers move past one another. The rings follow the centers of mass of **all** the particles of each original group, including those outside the frame.
+Two spherical particle clouds pass close to each other under their mutual gravity. The colors retain the identity of each particle's starting cloud. Watch the circle and square as the bright centers move past one another. The markers follow the centers of mass of **all** the particles of each original group, including those outside the frame.
 
 [![Two Plummer spheres, their projected centroids and the measured three-dimensional separation at closest recorded passage](../examples/encounter/closest.png)](../examples/encounter/encounter.mp4)
 
@@ -13,6 +13,12 @@ Two spherical particle clouds pass close to each other under their mutual gravit
 | 288 | 24 | 8.09133 | [Final state](../examples/encounter/end.png) |
 
 The image shows the $x,y$ plane. The graph uses the three-dimensional distance $d=\lVert\bar{\mathbf x}_A-\bar{\mathbf x}_B\rVert$. Its faint line shows the complete recorded history and its bright line tracks playback. The video uses all 289 saved positions at 24 frames per second. The [GitHub preview](../examples/encounter/preview.gif) takes every third frame, including the closest sample, then pauses before looping. Time always advances within a run.
+
+### A comparison on one count scale
+
+![Three projected particle-count maps at times 0, 11.5 and 24 with a common scale](../examples/encounter/snapshots.png)
+
+Each square cell has side $a/8$. The shared color bar counts particles on a square-root scale. The three panels use the same square field, slightly wider than the movie. The circle and square refer to group A and group B. [Vector PDF](../examples/encounter/snapshots.pdf) · [Caption and visible counts](../examples/encounter/snapshots.caption.txt)
 
 ### What can we infer?
 
@@ -143,7 +149,7 @@ The simulation writes `positions.npy`, `diagnostics.csv` and `run.json`. The man
 ### Check the published frames without a GPU
 
 1. Install `.[film]`. Run `python -m unittest tests.test_film tests.test_passage -v`. The [particle tests](../tests/test_passage.py) read the three `.npz` snapshots, including full velocities and masses. They independently recompute both energies with a CPU pair sum and compare the group positions with the frame table. The [media tests](../tests/test_film.py) decode all frames and compare the stills against matching and adjacent samples. GitHub Actions runs these checks on CPU. CUDA-specific tests require a local NVIDIA device.
-2. To redraw the scientific comparison from the published CSV files, run `celestial-waltz passage-figure --output results/plots`.
+2. To redraw the three snapshots, run `celestial-waltz plate --output results/plots`. To redraw the comparison of trajectories, run `celestial-waltz passage-figure --output results/plots`.
 3. To rerender the complete film, download [positions.npy (108 MiB)](https://github.com/nimaronaghi/celestial-waltz/releases/download/encounter-data-v1/positions.npy) into a fresh local folder alongside copies of [run.json](../examples/encounter/run.json) and [diagnostics.csv](../examples/encounter/diagnostics.csv). Name that folder `results/download`, then run `celestial-waltz film --input results/download --output results/render`. The renderer checks both file hashes and recomputes centroids and separations from the particles. The [film manifest](../examples/encounter/film.json) records the original media hashes, software versions and still indices.
 
 The [CUDA comparison test](../tests/test_encounter.py) evolves a smaller system of 2,048 particles through 12 full steps on both devices. All recorded position and velocity components must agree at relative and absolute tolerances of $10^{-13}$. Run `python -m unittest tests.test_encounter.TestCudaEncounter -v` on a CUDA installation.

@@ -1,0 +1,50 @@
+{
+  "schema_version": 1,
+  "package_version": "0.3.0",
+  "python_version": "3.12.14",
+  "matplotlib_version": "3.11.2",
+  "style": "Celestial Waltz astronomy figures",
+  "font": "STIXGeneral",
+  "math_font": "STIX",
+  "base_font_pt": 8,
+  "axes_label_font_pt": 9,
+  "width_mm": 183.0,
+  "height_mm": 94.0,
+  "png_dpi": 600,
+  "formats": [
+    "pdf",
+    "svg",
+    "png"
+  ],
+  "caption": "Plummer sphere at initialization. Illustrative projection of 500 unit-mass particles in code units with G = 1, seed 42 and t = 0. The isolated Plummer sampler uses a scale radius of one. The positions are shown as sampled, with zero integration steps. Panel a covers all particles. Panel b shows 285 particle centers inside a square about the coordinate-wise median. Its half-width is the median projected distance from that point. The two panels have different ranges and retain equal horizontal and vertical units.",
+  "sources": [
+    {
+      "file": "plummer_sphere.csv",
+      "sha256": "eed68ee2aa8b45a442603f48f8ce1ff0da46262e99ef9c617a74714d07ea7640"
+    }
+  ],
+  "style_source_sha256": "3d4515446280680969d21e30489b0b3b1ce6a7638490e068ee71e2fdaab84a65",
+  "layout_warnings": [],
+  "figure_metadata": {
+    "title": "Plummer sphere at initialization",
+    "initial": "plummer",
+    "seed": 42,
+    "time": 0.0,
+    "steps": 0,
+    "particles": 500,
+    "particles_per_group": 500,
+    "G": 1,
+    "particle_mass": 1,
+    "projection": "xy",
+    "source_sha256": {
+      "generate_images.py": "fc49bc1b7c320507cd5e751918b74acef759d9deddf756eb606bd9c62440658a",
+      "nbody.py": "f1d81f45825781f7041e11e4fcb4daad6fdaa460957483372b601c37059f8a13"
+    },
+    "center_xy": [
+      0.015963661074980453,
+      -0.037387831006211174
+    ],
+    "crop_half_width": 0.9891364276017738,
+    "crop_particles": 285
+  }
+}

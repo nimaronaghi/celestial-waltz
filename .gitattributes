@@ -9,3 +9,5 @@
 examples/** -text whitespace=cr-at-eol
 # Matplotlib vector exports are generated artifacts, with path-format whitespace.
 examples/**/*.svg -diff
+images/** -text whitespace=cr-at-eol
+images/*.svg -diff

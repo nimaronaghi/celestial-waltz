@@ -31,13 +31,14 @@ jobs:
         with:
           python-version: '3.12'
       - run: python -m pip install '.[plot,study,film]'
-      - run: python -m unittest discover -s tests -p test_plotting.py -v
+      - run: python -m unittest tests.test_plotting tests.test_figure_checks tests.test_illustrations -v
       - run: python -m unittest tests.test_fields tests.test_softening tests.test_study -v
       - run: python -m unittest tests.test_encounter tests.test_film tests.test_passage tests.test_sensitivity -v
       - run: celestial-waltz encounter --count 16 --intervals 12 --refine --output results/trajectory
       - run: celestial-waltz film --input results/trajectory --output results/figures/encounter
       - run: celestial-waltz passage --input results/trajectory --backend cpu --until 2 --output results/passage
       - run: celestial-waltz passage-figure --output results/figures
+      - run: celestial-waltz plate --output results/figures
       - run: celestial-waltz softening --backend cpu --quick --output results/smoke
       - run: celestial-waltz study-figures --study examples/softening --cuda examples/cuda --output results/figures
       - run: celestial-waltz profile --output results/figures

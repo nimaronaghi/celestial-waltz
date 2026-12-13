@@ -1,22 +1,22 @@
 {
   "schema_version": 1,
-  "package_version": "0.2.0",
+  "package_version": "0.3.0",
   "python_version": "3.12.14",
   "matplotlib_version": "3.11.2",
-  "style": "celestial-waltz research house style",
+  "style": "Celestial Waltz astronomy figures",
   "font": "STIXGeneral",
   "math_font": "STIX",
   "base_font_pt": 8,
   "axes_label_font_pt": 9,
   "width_mm": 183.0,
-  "height_mm": 132.0,
+  "height_mm": 158.0,
   "png_dpi": 600,
   "formats": [
     "pdf",
     "svg",
     "png"
   ],
-  "caption": "Circular-binary verification of the direct Newtonian solver. Two equal masses have total mass M=1, initial separation d0=1, G=1, and softening epsilon=0, in code units. (a) The first particle's orbit at 256 steps per period, compared with the analytic circular solution. (b) Position residual norm, normalized by d0, across 3 periods at the same resolution. (c) Final position residual after 3 periods versus normalized timestep h=Delta t/P. Reference slopes h^2 and h^4 are normalized to 0.4 times the finest measured error for the corresponding method; they are guides, not fits. (d) Absolute relative energy error at 256 steps per period. Exact zeros are omitted from logarithmic axes; positive values are not clipped. These are deterministic numerical errors, not statistical confidence intervals. This experiment verifies a smooth two-body problem and does not establish accuracy for arbitrary many-body systems or galaxy initial conditions.",
+  "caption": "Circular-binary verification of the direct Newtonian solver. Two equal masses have total mass M=1, initial separation d0=1, G=1, and softening epsilon=0, in code units. (a) The first particle's analytic orbit with staggered markers for numerical positions in the last period, computed at 256 steps per period. (b) Position residual norm, normalized by d0, across 3 periods at the same resolution. (c) Final position residual after 3 periods versus normalized timestep h=Delta t/P. Reference slopes h^2 and h^4 are normalized to 0.4 times the finest measured error for the corresponding method. The slopes illustrate the expected convergence orders. (d) Absolute relative energy error at 256 steps per period. Logarithmic axes omit exact zeros and retain all positive measurements. These deterministic numerical errors apply to this smooth two-body problem.",
   "sources": [
     {
       "file": "report.json",
@@ -35,10 +35,13 @@
       "sha256": "8a0d485a09ae9c43d213e50e05bc3e562379427f454719106ea499583c6673e2"
     }
   ],
-  "style_source_sha256": "5b071019823e03a7ccfe2dde242a84fac19c71794c4beb8107c6282dea612d12",
+  "style_source_sha256": "3d4515446280680969d21e30489b0b3b1ce6a7638490e068ee71e2fdaab84a65",
+  "layout_warnings": [],
   "figure_metadata": {
     "title": "Circular-binary numerical verification",
-    "renderer_source_sha256": "9943749f2c2833728c6dd05248c9f84d83f34066776fbb835a3075726e55522d",
+    "renderer_source_sha256": "ed2efab8a9145c92022cada24770c15e58dc65918f7811aeff50bf88cc23f896",
+    "solver_source_sha256": "f1d81f45825781f7041e11e4fcb4daad6fdaa460957483372b601c37059f8a13",
+    "solver_package_version": "0.2.0",
     "normalized_time": "t/P",
     "normalized_length": "r/d0",
     "log_zero_policy": "Nonpositive/undefined values omitted; no positive-value floor",

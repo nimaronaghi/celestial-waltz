@@ -21,7 +21,8 @@ def profile(directory, output):
     """Evaluate both fixed policies at the largest saved count, in radial slices."""
     from matplotlib.backends.backend_agg import FigureCanvasAgg
     from matplotlib.figure import Figure
-    from matplotlib.ticker import PercentFormatter
+    from .plotting import (BLUE, INK, ORANGE, count_scale, export_figure, figure_size,
+                           label_panel, publication_style, style_axes)
 
     config, (policies,), inputs = _load(directory, "study.json", ["policies.csv"])
     n = max(config["counts"])
@@ -38,52 +39,60 @@ def profile(directory, output):
     save_csv(data, [dict(radius=r, global_mse=a, budget5_mse=b)
                     for r, a, b in zip(radius, *losses)])
 
-    bg, fg, dim = "#081729", "#f3f7fc", "#b6c8df"
-    blue, orange = "#6CDEEB", "#ffb45e"
-    fig = Figure(figsize=(12, 4.25), facecolor=bg)
-    FigureCanvasAgg(fig)
-    ax = fig.add_axes([0, 0, .36, 1], facecolor=bg, aspect="equal")
-    ax.set_xlim(-4, 4)
-    ax.set_ylim(-4, 4)
-    ax.axis("off")
-    x, y = sources[:, :2].T
-    ax.scatter(x, y, s=.72, color="#87d9ff", alpha=.31, linewidths=0, rasterized=True)
-    ax.plot([-3.5, -2.5], [-3.48, -3.48], color=fg, lw=1.5)
-    ax.text(-3, -3.32, "$a$", ha="center", color=fg, size=11)
-    fig.text(.388, .883, f"PLUMMER SPHERE     /     {n:,} PARTICLES", color=blue,
-             size=10, weight="bold")
-    fig.text(.388, .777, "Where does stronger softening help?", color=fg, size=21, weight="bold")
-    fig.text(.388, .689, "Change in expected squared force error at each radius", color=dim, size=12)
-    ax = fig.add_axes([.447, .16, .51, .464], facecolor=bg)
-    ax.set_xlim(0, 4)
-    ax.set_ylim(min(-20, change.min() * 1.12), max(12, change.max() * 1.12))
-    ax.yaxis.set_major_formatter(PercentFormatter(decimals=0))
-    ax.tick_params(colors=dim, labelsize=10, length=0, pad=7)
-    ax.spines[:].set_visible(False)
-    ax.grid(axis="y", color="#2a3b52", lw=.65)
-    ax.axhline(0, color=dim, lw=.85)
-    for positive, color in ((True, orange), (False, blue)):
-        mask = (change >= 0) == positive
-        ax.fill_between(radius, 0, change, where=mask, interpolate=True, color=color, alpha=.12)
-        ax.plot(radius, np.where(mask, change, np.nan), color=color, lw=2.3, solid_capstyle="round")
-    ax.set_xlabel("Radius in Plummer scale lengths", color=dim, size=11, labelpad=7)
-    ax.text(3.96, 2, "Higher error", ha="right", color=orange, size=11)
-    ax.text(3.96, -4.8, "Lower error", ha="right", color=blue, size=11)
-    fig.savefig(output / "profile.png", dpi=180, facecolor=bg)
+    # Use fixed, equal-area cells in the projected plane. The risk curve uses
+    # spherical radii, not bins of this particular two-dimensional projection.
+    counts, _, _ = np.histogram2d(*sources[:, :2].T, bins=128, range=[(-4, 4)] * 2)
+    boundaries = np.array([config["principal_tail"], 1 - config["principal_tail"]])
+    shell_radii = 1 / np.sqrt(boundaries**(-2/3) - 1)
+    caption = (f"Plummer projection and local force error for N = {n:,}. "
+               f"Panel a shows input cloud 0, seed {config['seed']}, with {int(counts.sum()):,} "
+               "particles inside the square. Color encodes counts in cells of side a/16 on "
+               "a square-root scale. Panel b shows the fractional change in ensemble mean "
+               "squared acceleration error at 3D radius r when replacing the global optimum "
+               f"(ε/a = {eps['global']:.5f}) with the 5% budget setting (ε/a = {eps['budget5']:.5f}). "
+               "Negative values mean lower error. Vertical dotted lines mark the two mass-shell "
+               "boundaries. These are predictions for independent probes, not fits to the projection.")
+    with publication_style():
+        fig = Figure(figsize=figure_size(height_mm=88))
+        FigureCanvasAgg(fig)
+        cloud = fig.add_axes([.075, .20, .345, .717])
+        style_axes(cloud, grid=False)
+        cloud.tick_params(pad=5.5)
+        shade = cloud.imshow(counts.T, origin="lower", extent=(-4, 4, -4, 4), interpolation="nearest",
+                             **count_scale(counts.max()))
+        cloud.set(xticks=range(-4, 5, 2), yticks=range(-4, 5, 2), xlabel="$x/a$", ylabel="$y/a$")
+        label_panel(cloud, "a", "Projected Plummer sphere")
+        bar = fig.colorbar(shade, cax=fig.add_axes([.438, .20, .013, .717]))
+        bar.set_ticks(np.linspace(0, np.sqrt(shade.norm.vmax), 6)**2 if shade.norm.vmax > 144
+                      else np.arange(int(np.sqrt(shade.norm.vmax)) + 1)**2)
+        bar.set_label("Particles per cell")
+        ax = fig.add_axes([.616, .20, .36, .717])
+        style_axes(ax)
+        label_panel(ax, "b", "Local effect of stronger softening")
+        for boundary in shell_radii:
+            ax.axvline(boundary, ls=":", color=INK, lw=.9)
+        ax.axhline(0, color=INK, lw=.7)
+        for higher, color in ((True, ORANGE), (False, BLUE)):
+            mask = (change >= 0) == higher
+            ax.fill_between(radius, 0, change, where=mask, interpolate=True, color=color, alpha=.16)
+        ax.plot(radius, change, color=INK)
+        ax.set(xlabel="Three-dimensional radius, $r/a$", ylabel="Change in local MSE (%)",
+               xlim=(0, 4), ylim=(min(-17, change.min() * 1.12), max(12, change.max() * 1.12)))
+        export_figure(fig, output / "profile", caption=caption, data_sources=[*inputs, data],
+                      metadata=dict(title="Plummer force error by radius",
+                                    renderer_sha256=digest(Path(__file__))))
     details = dict(n=n, seed=config["seed"], cloud=0, baseline=eps["global"],
                    alternative=eps["budget5"], order=config["nodes"],
-                   caption="Left, x-y projection cropped to ±4 scale lengths. Right, "
-                           "ensemble prediction at 3D radius r for a 5% whole-sphere MSE "
-                           "budget, relative to the global grid optimum.",
+                   caption=caption,
                    sha256={p.name: digest(p) for p in [*inputs, data, Path(__file__)]})
     (output / "profile.json").write_text(json.dumps(details, indent=2) + "\n", encoding="utf-8")
 
 
-def main():
+def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--study", type=Path, default=Path("examples/softening"))
     parser.add_argument("--output", type=Path, default=Path("results/profile"))
-    args = parser.parse_args()
+    args = parser.parse_args(argv)
     profile(args.study, args.output)
 
 

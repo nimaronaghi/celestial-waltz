@@ -5,11 +5,11 @@
   "baseline": 0.052272193113799895,
   "alternative": 0.06132657750652898,
   "order": 64,
-  "caption": "Left, x-y projection cropped to \u00b14 scale lengths. Right, ensemble prediction at 3D radius r for a 5% whole-sphere MSE budget, relative to the global grid optimum.",
+  "caption": "Plummer projection and local force error for N = 65,536. Panel a shows input cloud 0, seed 1729, with 62,422 particles inside the square. Color encodes counts in cells of side a/16 on a square-root scale. Panel b shows the fractional change in ensemble mean squared acceleration error at 3D radius r when replacing the global optimum (\u03b5/a = 0.05227) with the 5% budget setting (\u03b5/a = 0.06133). Negative values mean lower error. Vertical dotted lines mark the two mass-shell boundaries. These are predictions for independent probes, not fits to the projection.",
   "sha256": {
     "study.json": "58ea70e8817e027b30f4b4f78b9e3de6fe949043787affd5e9fa71ea3d7b96d7",
     "policies.csv": "1ba6dcf58c82bf7d030cdd7e2ed1e1e2765b12684e21b4a8111040a0641e6c49",
     "radial.csv": "0ae1841072bcc181533125168a360c917d9afa3046e41286fba7d9c73f2c8a1b",
-    "profile.py": "677f6266f17bc52ad10b4458b8f4ca480f58188501c71995b4f6d7f5cc16212d"
+    "profile.py": "a61dea49b0f28fee058e0ea307cf6faa8ddb6d943ec259232cf7124164c78861"
   }
 }

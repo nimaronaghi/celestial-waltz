@@ -5,13 +5,15 @@ import csv
 import json
 from pathlib import Path
 
-from .plotting import export_figure, figure_size, label_panel, positive_or_nan, publication_style
+from .plotting import (BLUE, INK, ORANGE, TEAL, export_figure, figure_size, label_panel,
+                       positive_or_nan, publication_style, style_axes)
 from .study import digest
 
 
 def plot(directory, output):
     from matplotlib.backends.backend_agg import FigureCanvasAgg
     from matplotlib.figure import Figure
+    from matplotlib.ticker import LogLocator
 
     sources = []
 
@@ -33,60 +35,77 @@ def plot(directory, output):
     samples = [float(row["time"]) for row in steps]
 
     with publication_style():
-        fig = Figure(figsize=figure_size(height_mm=89))
+        fig = Figure(figsize=figure_size(height_mm=132))
         FigureCanvasAgg(fig)
-        left, right = fig.subplots(1, 2)
-        fig.subplots_adjust(left=.078, right=.975, top=.865, bottom=.27, wspace=.3)
-        for ax in [left, right]:
-            ax.spines[["right", "top"]].set_visible(False)
-            ax.spines[["left", "bottom"]].set_color("#8192a0")
-            ax.tick_params(direction="out", top=False, right=False, which="both")
-            ax.grid(axis="y", color="#dce4ea", linewidth=.55)
-            ax.set_xlabel("Time (code units)")
-
-        label_panel(left, "a", "Separation beyond the film")
+        grid = fig.add_gridspec(2, 2, left=.081, right=.973, top=.925, bottom=.172,
+                                wspace=.31, hspace=.29, height_ratios=(1.55, 1))
+        orbit, shift, sensitivity, ratio = (fig.add_subplot(cell) for cell in grid)
         times = [float(row["time"]) for row in history]
-        left.axvspan(0, samples[-1], color="#e8f2f8", label="Film interval")
-        for key, label, color, line in (
-                ("separation", "All members", "#006BA6", "-"),
-                ("inner_separation", "Inner estimate", "#BA4C00", "--")):
-            left.plot(times, [float(r[key]) for r in history], label=label, c=color, ls=line, lw=1.5)
-        left.set_xlim(0, times[-1])
-        left.set_ylim(bottom=0)
-        left.set_ylabel("3D distance ($a$)")
-        left.legend(loc="upper center", bbox_to_anchor=(.5, -.23), ncol=2, columnspacing=1.)
+        for ax in (orbit, shift, sensitivity, ratio):
+            style_axes(ax)
+            last = times[-1] if ax in (orbit, sensitivity) else samples[-1]
+            ax.set_xticks([last * i / 6 for i in range(7)])
+            ax.set_xlim(0, last)
+            if ax in (sensitivity, ratio):
+                ax.set_xlabel("Time (code units)")
+            else:
+                ax.tick_params(labelbottom=False)
 
-        label_panel(right, "b", "Position differences during the film")
+        label_panel(orbit, "a", "Return passage")
+        label_panel(sensitivity, "c", "Step sensitivity of each center estimate")
+        for ax in (orbit, sensitivity):
+            ax.axvspan(0, samples[-1], color="#e8f2f8", label="Film")
+        for key, label, color, line in (
+                ("separation", "Full groups", BLUE, "-"),
+                ("inner_separation", "Inner regions", ORANGE, "--")):
+            orbit.plot(times, [float(r[key]) for r in history], label=label, c=color, ls=line)
+            change = [abs(float(r[key]) - float(r["fine_" + key])) for r in history]
+            sensitivity.plot(times, change, c=color, ls=line)
+        orbit.set_ylim(bottom=0)
+        orbit.set_ylabel("3D separation, $d/a$")
+        sensitivity.set_ylim(bottom=-.025 * sensitivity.get_ylim()[1])
+        sensitivity.set_ylabel(r"$|d_h-d_{h/2}|/a$")
+
+        label_panel(shift, "b", "Particle offsets during the film")
         for key, label, color, style in (
-                ("h_rms", "$h$ vs. $h/2$", "#24394D", "-"),
-                ("half_rms", "$h/2$ vs. $h/4$", "#638299", "--")):
-            right.plot(samples, positive_or_nan(float(r[key]) for r in steps), label=label,
-                       lw=1.4, c=color, ls=style)
-        for mode, label, color, style in (
-                ("float32", "FP32", "#BA4C00", "-"),
-                ("kahan", "Kahan", "#006BA6", "-"),
-                ("mixed", "Mixed", "#00816A", ":")):
+                ("h_rms", "$h$ vs. $h/2$", INK, "-"),
+                ("half_rms", "$h/2$ vs. $h/4$", "#657a90", "--")):
+            shift.plot(samples, positive_or_nan(float(r[key]) for r in steps),
+                       label=label, c=color, ls=style)
+        offsets = {}
+        for mode in ("float32", "kahan", "mixed"):
             rows = [r for r in precision if r["mode"] == mode]
             if [float(r["time"]) for r in rows] != samples:
                 raise ValueError("precision comparison needs identical sample times")
-            right.plot(samples, positive_or_nan(float(r["rms_distance"]) for r in rows),
-                       label=label, c=color, ls=style, lw=1.6)
-        right.set_yscale("log")
-        right.set_xlim(0, samples[-1])
-        right.set_xticks([samples[-1] * j / 6 for j in range(7)])
-        right.set_ylabel("RMS difference ($a$)")
-        right.legend(loc="upper center", bbox_to_anchor=(.5, -.23), ncol=3, columnspacing=1.,
-                     handlelength=1.8)
+            offsets[mode] = [float(r["rms_distance"]) for r in rows]
+        shift.plot(samples, positive_or_nan(offsets["float32"]), c=BLUE, ls="-.", label="FP32")
+        shift.plot(samples, positive_or_nan(offsets["kahan"]), c=ORANGE, ls=":", lw=1.6, label="Kahan")
+        shift.set_yscale("log")
+        shift.yaxis.set_minor_locator(LogLocator(subs=[2., 5.]))
+        shift.set_ylabel("RMS offset, $D/a$")
+        label_panel(ratio, "d", "Kahan relative to mixed accumulation")
+        delta = [100 * (k / m - 1) if m else float("nan")
+                 for k, m in zip(offsets["kahan"], offsets["mixed"])]
+        ratio.axhline(0, color=INK, lw=.7)
+        ratio.plot(samples, delta, c=TEAL)
+        ratio.set_ylabel(r"$100\,(D_{\rm Kahan}/D_{\rm mixed}-1)$ (%)")
+        for ax, center, n in ((orbit, .273, 3), (shift, .782, 4)):
+            fig.legend(*ax.get_legend_handles_labels(), loc="lower center",
+                       bbox_to_anchor=(center, .018), ncol=n, columnspacing=.95,
+                       handlelength=1.8, handletextpad=.42)
 
         return export_figure(fig, output / "checks", data_sources=list(dict.fromkeys(sources)),
             metadata=dict(title="A two-cloud passage and its numerical sensitivity",
                           renderer_sha256=digest(Path(__file__))),
-            caption="Left, distances between the original groups at the movie timestep. The inner "
-                    "estimate repeatedly trims each group to its central tenth. Right, RMS 3D "
-                    "position differences for matched particles. The two upper curves compare "
-                    "successive FP64 timesteps. The three lower curves vary the force calculation "
-                    "against FP64 at fixed h with FP64 state updates. Kahan and mixed nearly "
-                    "coincide. Zero initial differences are omitted on the log scale.")
+            caption="Panel a shows the distance between full groups and between inner centers "
+                    "at the movie step h. The inner estimate repeatedly trims each original "
+                    "group to its central tenth. Shading marks the movie interval. Panel c "
+                    "shows the absolute change in each separation under step halving. "
+                    "Panel b shows the RMS distance between matched particles for successive "
+                    "FP64 step halvings and for two FP32 force modes relative to FP64 at fixed h. "
+                    "All state updates use FP64. Panel d resolves the nearly equal Kahan and mixed "
+                    "offsets as their percentage difference relative to mixed. Initial zero "
+                    "offsets are omitted on the log axis and the ratio is undefined there.")
 
 
 def main(argv=None):

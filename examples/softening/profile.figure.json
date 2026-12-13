@@ -1,0 +1,40 @@
+{
+  "schema_version": 1,
+  "package_version": "0.3.0",
+  "python_version": "3.12.14",
+  "matplotlib_version": "3.11.2",
+  "style": "Celestial Waltz astronomy figures",
+  "font": "STIXGeneral",
+  "math_font": "STIX",
+  "base_font_pt": 8,
+  "axes_label_font_pt": 9,
+  "width_mm": 183.0,
+  "height_mm": 88.0,
+  "png_dpi": 600,
+  "formats": [
+    "pdf",
+    "svg",
+    "png"
+  ],
+  "caption": "Plummer projection and local force error for N = 65,536. Panel a shows input cloud 0, seed 1729, with 62,422 particles inside the square. Color encodes counts in cells of side a/16 on a square-root scale. Panel b shows the fractional change in ensemble mean squared acceleration error at 3D radius r when replacing the global optimum (\u03b5/a = 0.05227) with the 5% budget setting (\u03b5/a = 0.06133). Negative values mean lower error. Vertical dotted lines mark the two mass-shell boundaries. These are predictions for independent probes, not fits to the projection.",
+  "sources": [
+    {
+      "file": "study.json",
+      "sha256": "58ea70e8817e027b30f4b4f78b9e3de6fe949043787affd5e9fa71ea3d7b96d7"
+    },
+    {
+      "file": "policies.csv",
+      "sha256": "1ba6dcf58c82bf7d030cdd7e2ed1e1e2765b12684e21b4a8111040a0641e6c49"
+    },
+    {
+      "file": "radial.csv",
+      "sha256": "0ae1841072bcc181533125168a360c917d9afa3046e41286fba7d9c73f2c8a1b"
+    }
+  ],
+  "style_source_sha256": "3d4515446280680969d21e30489b0b3b1ce6a7638490e068ee71e2fdaab84a65",
+  "layout_warnings": [],
+  "figure_metadata": {
+    "title": "Plummer force error by radius",
+    "renderer_sha256": "a61dea49b0f28fee058e0ea307cf6faa8ddb6d943ec259232cf7124164c78861"
+  }
+}

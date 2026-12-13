@@ -89,7 +89,7 @@ class TestFilm(unittest.TestCase):
         for frame, name in [(0, "start"), (138, "closest"), (288, "end")]:
             with np.load(PUBLISHED / "checks" / f"frame-{frame:03d}.npz") as state:
                 image = np.asarray(film.projection(state["positions"]), dtype=np.int16)
-            # Omit the text labels and the scale bar. Centroid rings account
+            # Omit the text labels and the scale bar. Centroid markers account
             # for a small residual because they are added after projection.
             with Image.open(PUBLISHED / (name + ".png")) as saved:
                 actual = np.asarray(saved)[100:950, :film.FIELD]

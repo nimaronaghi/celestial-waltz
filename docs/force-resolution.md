@@ -60,7 +60,7 @@ This gives $S_s=0.00560476$ for the outer fifth and $8/105$ for the whole sphere
 
 ![Particle projection and local error change in the 65,536-source model](../examples/softening/profile.png)
 
-The left panel projects one cloud onto the sky plane, cropped to four scale radii on either side. The bar spans one scale length. The right panel is an ensemble prediction at **three-dimensional** radius $r$. It compares $\varepsilon/a=0.06133$ with $0.05227$. [Radial data](../examples/softening/radial.csv) · [Code](../celestial_waltz/profile.py)
+The left panel projects one cloud onto the sky plane, cropped to four scale radii on either side. Color shows particle counts in cells of side $a/16$ on a square-root scale. The right panel is an ensemble prediction at **three-dimensional** radius $r$. The dotted lines mark the shell boundaries. The curve compares $\varepsilon/a=0.06133$ with $0.05227$. [Radial data](../examples/softening/radial.csv) · [Vector PDF](../examples/softening/profile.pdf) · [Code](../celestial_waltz/profile.py)
 
 The two curves of local loss cross near $r/a=0.31$ and $1.20$. The larger softening helps near the center, where symmetry forces the mean acceleration to vanish and variance dominates. Farther out it increases the bias enough to raise total loss, peaking at about **+9.8%** near $0.645a$. It helps again in the outskirts. A shell average thus conceals opposite changes even within the inner fifth.
 

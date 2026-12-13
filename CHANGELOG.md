@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+- Standardize eleven scientific figures with STIX text and math, external
+  captions, embedded PDF fonts, editable SVGs and 600 dpi previews. Add a
+  three-epoch count map, gallery coordinates and automated layout checks.
+- Retire the empty recorder output and the duplicate animation in the root.
+  Keep the original illustration under `images/`.
+
 - Add a two-cloud encounter movie and time series. Reproduce the same
   leapfrog calculation on NumPy or CUDA, and compare a second timestep
   at identical epochs. Render a movie with the optional `film` extra.

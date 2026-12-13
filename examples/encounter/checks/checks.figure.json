@@ -3,20 +3,20 @@
   "package_version": "0.3.0",
   "python_version": "3.12.14",
   "matplotlib_version": "3.11.2",
-  "style": "celestial-waltz research house style",
+  "style": "Celestial Waltz astronomy figures",
   "font": "STIXGeneral",
   "math_font": "STIX",
   "base_font_pt": 8,
   "axes_label_font_pt": 9,
   "width_mm": 183.0,
-  "height_mm": 89.0,
+  "height_mm": 132.0,
   "png_dpi": 600,
   "formats": [
     "pdf",
     "svg",
     "png"
   ],
-  "caption": "Left, distances between the original groups at the movie timestep. The inner estimate repeatedly trims each group to its central tenth. Right, RMS 3D position differences for matched particles. The two upper curves compare successive FP64 timesteps. The three lower curves vary the force calculation against FP64 at fixed h with FP64 state updates. Kahan and mixed nearly coincide. Zero initial differences are omitted on the log scale.",
+  "caption": "Panel a shows the distance between full groups and between inner centers at the movie step h. The inner estimate repeatedly trims each original group to its central tenth. Shading marks the movie interval. Panel c shows the absolute change in each separation under step halving. Panel b shows the RMS distance between matched particles for successive FP64 step halvings and for two FP32 force modes relative to FP64 at fixed h. All state updates use FP64. Panel d resolves the nearly equal Kahan and mixed offsets as their percentage difference relative to mixed. Initial zero offsets are omitted on the log axis and the ratio is undefined there.",
   "sources": [
     {
       "file": "passage.json",
@@ -39,9 +39,10 @@
       "sha256": "814f8ef1f7038aba2711df30a8ff18d24a9f3bef8bc43a49507b70595a919f09"
     }
   ],
-  "style_source_sha256": "5b071019823e03a7ccfe2dde242a84fac19c71794c4beb8107c6282dea612d12",
+  "style_source_sha256": "3d4515446280680969d21e30489b0b3b1ce6a7638490e068ee71e2fdaab84a65",
+  "layout_warnings": [],
   "figure_metadata": {
     "title": "A two-cloud passage and its numerical sensitivity",
-    "renderer_sha256": "c9ff2a26640e26b08c6e4fa11ddaa57a23c8f8230464800c946f621eafec648d"
+    "renderer_sha256": "aa56a27642024c0252280e3be180f158ee521450a61af4634b238413522c9744"
   }
 }

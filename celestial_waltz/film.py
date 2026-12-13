@@ -28,7 +28,7 @@ CYAN, GOLD, GRID = "#6cdfff", "#ffb666", "#2b4058"
 
 @lru_cache(maxsize=24)
 def font(size, bold=False):
-    name = "DejaVuSans-Bold.ttf" if bold else "DejaVuSans.ttf"
+    name = "STIXGeneralBol.ttf" if bold else "STIXGeneral.ttf"
     return ImageFont.truetype(str(Path(matplotlib.get_data_path()) / "fonts" / "ttf" / name), size)
 
 
@@ -87,24 +87,32 @@ def projection(frame):
 
 
 def _trace(draw, rows, index):
-    left, right, top, bottom = FIELD + 115, WIDTH - 54, 551, 748
+    left, right, top, bottom = FIELD + 109, WIDTH - 68, 556, 732
     ceiling = 2 * max(1, int(np.ceil(max(r["separation"] for r in rows) / 2)))
     points = [(left + (right - left) * i / (len(rows) - 1),
                bottom - (bottom - top) * row["separation"] / ceiling)
               for i, row in enumerate(rows)]
-    for y, tick in ((top, ceiling), ((top + bottom) / 2, ceiling // 2), (bottom, 0)):
-        draw.line((left, y, right, y), fill=GRID, width=2)
-        draw.text((left - 18, y), str(tick), font=font(23), fill=MUTED, anchor="rm")
-    draw.line(points, fill="#415771", width=4, joint="curve")
+    draw.rectangle((left, top, right, bottom), outline=MUTED, width=2)
+    duration = rows[-1]["time"]
+    for j in range(5):
+        y = bottom - j * (bottom - top) / 4
+        x = left + (right - left) * j / 4
+        if 0 < j < 4:
+            draw.line((left, y, right, y), fill=GRID, width=2)
+        for dx, tick in ((left, 8), (right, -8)):
+            draw.line((dx, y, dx + tick, y), fill=MUTED, width=2)
+        for dy, tick in ((top, 8), (bottom, -8)):
+            draw.line((x, dy, x, dy + tick), fill=MUTED, width=2)
+        draw.text((left - 15, y), f"{j * ceiling / 4:g}", font=font(26), fill=TEXT, anchor="rm")
+        draw.text((x, bottom + 12), f"{j * duration / 4:.3g}", font=font(26), fill=TEXT, anchor="mt")
+    draw.line(points, fill="#617489", width=4, joint="curve")
     x, y = points[index]
-    draw.line((x, top, x, bottom), fill="#536c84", width=2)
+    draw.line((x, top, x, bottom), fill="#6a839b", width=2)
     if index:
         draw.line(points[:index + 1], fill=CYAN, width=5, joint="curve")
     draw.ellipse((x - 9, y - 9, x + 9, y + 9), fill=TEXT, outline=CYAN, width=3)
-    for px, label, anchor in ((left, "0", "la"), (right, f"{rows[-1]['time']:g}", "ra")):
-        draw.text((px, bottom + 14), label, font=font(23), fill=MUTED, anchor=anchor)
-    draw.text(((left + right) / 2, bottom + 14), "Time  /  code units",
-              font=font(23), fill=MUTED, anchor="ma")
+    draw.text(((left + right) / 2, bottom + 51), "Time (code units)",
+              font=font(27), fill=TEXT, anchor="mt")
 
 
 def draw_frame(info, rows, frame, index):
@@ -116,37 +124,39 @@ def draw_frame(info, rows, frame, index):
     for g, color in (("a", CYAN), ("b", GOLD)):
         x, y = project(row[g + "_x"], row[g + "_y"])
         if 16 <= x < FIELD - 16 and 16 <= y < HEIGHT - 16:
-            draw.ellipse((x - 14, y - 14, x + 14, y + 14), outline=BG, width=5)
-            draw.ellipse((x - 12, y - 12, x + 12, y + 12), outline=color, width=3)
+            mark = draw.ellipse if g == "a" else draw.rectangle
+            mark((x - 14, y - 14, x + 14, y + 14), outline=BG, width=5)
+            mark((x - 12, y - 12, x + 12, y + 12), outline=color, width=3)
     # The scale bar spans two Plummer radii in image coordinates.
     for x in (55, 55 + 2 * SCALE):
         draw.line((x, 1009, x, 1025), fill=TEXT, width=3)
     draw.line((55, 1017, 55 + 2 * SCALE, 1017), fill=TEXT, width=3)
     draw.text((55 + SCALE, 973), "2 a", font=font(26, True), fill=TEXT, anchor="ma",
               stroke_width=2, stroke_fill=BG)
-    draw.text((54, 44), "x-y projection", font=font(26), fill=TEXT, stroke_width=2, stroke_fill=BG)
-    draw.text((FIELD - 50, 44), f"t = {row['time']:.2f}", font=font(32, True), fill=TEXT,
+    draw.text((54, 44), "x-y projection", font=font(31), fill=TEXT, stroke_width=2, stroke_fill=BG)
+    draw.text((FIELD - 50, 44), f"t = {row['time']:.2f}", font=font(37, True), fill=TEXT,
               anchor="ra", stroke_width=2, stroke_fill=BG)
     left = FIELD + 54
 
     def label(y, value, size, color=TEXT, bold=False):
         draw.text((left, y), value, font=font(size, bold), fill=color)
 
-    label(51, "CELESTIAL WALTZ", 22, CYAN, True)
-    label(103, "Close passage", 51, TEXT, True)
-    label(181, "Two Plummer spheres", 30, MUTED)
+    label(51, "CELESTIAL WALTZ", 25, CYAN, True)
+    label(103, "Close passage", 57, TEXT, True)
+    label(181, "Two Plummer spheres", 34, MUTED)
     for dx, name, color in ((0, "Group A", CYAN), (249, "Group B", GOLD)):
-        draw.ellipse((left + dx, 262, left + dx + 18, 280), fill=color)
+        mark = draw.ellipse if not dx else draw.rectangle
+        mark((left + dx, 262, left + dx + 18, 280), outline=color, width=4)
         draw.text((left + dx + 33, 254), name, font=font(26), fill=TEXT)
-    label(302, "Rings mark the original groups’ centers.", 22, MUTED)
+    label(302, "Markers show each group’s center of mass.", 25, MUTED)
     for y in (368, 843):
         draw.line((left, y, WIDTH - 54, y), fill=GRID, width=2)
-    label(408, "3D centroid separation", 27, MUTED)
-    label(452, f"{row['separation']:.2f} a", 50, TEXT, True)
+    label(408, "3D centroid separation", 30, MUTED)
+    label(452, f"{row['separation']:.2f} a", 54, TEXT, True)
     _trace(draw, rows, index)
-    label(878, f"{len(frame):,} particles    /    {info['backend'].upper()} FP64", 25, TEXT, True)
-    label(932, f"Leapfrog     Δt = {info['dt']:.5f}", 26, MUTED)
-    label(981, f"Relative energy error    {row['relative_energy_error']:.1e}", 24, MUTED)
+    label(878, f"{len(frame):,} particles    /    {info['backend'].upper()} FP64", 29, TEXT, True)
+    label(932, f"Leapfrog     Δt = {info['dt']:.5f}", 30, MUTED)
+    label(981, f"Relative energy error    {row['relative_energy_error']:.1e}", 28, MUTED)
     return canvas
 
 

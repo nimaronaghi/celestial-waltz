@@ -17,6 +17,8 @@ EXPERIMENTS = {
     "film": ("film", "Render a measured encounter as MP4, GIF and stills [film]"),
     "passage": ("passage", "Check a third timestep and extend a refined encounter [study or cuda]"),
     "passage-figure": ("passage_figure", "Plot separation and trajectory differences [study,plot]"),
+    "plate": ("plate", "Plot three checked snapshots on a common count scale [study,plot]"),
+    "profile": ("profile", "Plot local force errors by radius [study,plot]"),
     "sensitivity": ("sensitivity", "Compare encounter seeds, counts and isolated controls [study or cuda]"),
     "trajectory-precision": ("trajectory_precision", "Change force precision in a CUDA replay [cuda]"),
     "softening": ("study", "Predict and sample Plummer force errors [study]"),
@@ -61,15 +63,8 @@ def main(argv=None):
     commands.add_parser("benchmark", help="Measure force accuracy and runtime; use benchmark --help")
     for name, (_, help_text) in EXPERIMENTS.items():
         commands.add_parser(name, help=help_text)
-    profile = commands.add_parser("profile", help="Plot local force errors by radius [study,plot]")
-    profile.add_argument("--study", type=Path, default=Path("examples/softening"))
-    profile.add_argument("--output", type=Path, default=Path("results/profile"))
     args = parser.parse_args(argv)
     try:
-        if args.command == "profile":
-            from .profile import profile as plot_profile
-            plot_profile(args.study, args.output)
-            return 0
         if args.command == "figures":
             if args.validation is None and args.benchmark is None:
                 parser.error("figures requires --validation and/or --benchmark")

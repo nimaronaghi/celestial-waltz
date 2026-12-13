@@ -1,0 +1,63 @@
+{
+  "schema_version": 1,
+  "package_version": "0.3.0",
+  "python_version": "3.12.14",
+  "matplotlib_version": "3.11.2",
+  "style": "Celestial Waltz astronomy figures",
+  "font": "STIXGeneral",
+  "math_font": "STIX",
+  "base_font_pt": 8,
+  "axes_label_font_pt": 9,
+  "width_mm": 183.0,
+  "height_mm": 86.0,
+  "png_dpi": 600,
+  "formats": [
+    "pdf",
+    "svg",
+    "png"
+  ],
+  "caption": "Projected positions of two interacting Plummer spheres with 16,384 equal-mass particles in total. Each panel uses the same fixed x-y window and square-root count scale. Cells have side a/8. The panels contain 16,052, 16,241 and 15,996 particles. Open circles and squares mark the projected centers of all members of the original groups, including particles outside the field. Panel b is the minimum sampled three-dimensional centroid distance during the movie. Times use the simulation's dimensionless units.",
+  "sources": [
+    {
+      "file": "run.json",
+      "sha256": "029d7c345b149ce7412773edde6e274df1b628d6cc43e723f4d5f63d795782be"
+    },
+    {
+      "file": "passage.json",
+      "sha256": "c34dedd6cc9142c31cb9e6a4e062d562c0a2f580b4d1dba851a0948dd33d347c"
+    },
+    {
+      "file": "diagnostics.csv",
+      "sha256": "9b131152328e985da5203ba1f1ddf99cda7823ef1c060d0b2627f49a8af187b2"
+    },
+    {
+      "file": "frame-000.npz",
+      "sha256": "514e75636904e414ebf278377f934d760ac97cfebbc79855f1f3c0fffe9f93b2"
+    },
+    {
+      "file": "frame-138.npz",
+      "sha256": "288ebd3b3603f9eefaf6913fb950bb963d077392bace564a8bb368f4c804df51"
+    },
+    {
+      "file": "frame-288.npz",
+      "sha256": "ed81eef0aeed16b63bedb6053605720a2f731796881274f9b20e97c54966421b"
+    }
+  ],
+  "style_source_sha256": "3d4515446280680969d21e30489b0b3b1ce6a7638490e068ee71e2fdaab84a65",
+  "layout_warnings": [],
+  "figure_metadata": {
+    "title": "Two Plummer spheres in projection",
+    "renderer_sha256": "1a9fa52130f1d5cab6a23609411b678a544efc31e0b1fa5007e9ff7d4c9c3c10",
+    "visible_particles": [
+      16052,
+      16241,
+      15996
+    ],
+    "bins_per_side": 144,
+    "extent_a": [
+      -9,
+      9
+    ],
+    "maximum_count": 64.0
+  }
+}

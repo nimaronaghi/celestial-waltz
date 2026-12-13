@@ -203,6 +203,29 @@ def benchmark(particle_counts=None):
     return counts, direct, bh
 
 
+def _particle_axis(ax, counts):
+    """Keep integer particle counts legible on a logarithmic axis."""
+    from matplotlib.ticker import NullLocator
+
+    ax.set_xscale("log", base=2)
+    low, high = min(counts), max(counts)
+    if low == high:
+        ax.set_xlim(low / 1.5, low * 1.5)
+    else:
+        ax.margins(x=0.075)
+    # Cull labels, never observations, when many counts are close in log space.
+    gap = math.log(high / low) / 5
+    ticks = [low]
+    for count in sorted(counts):
+        if low < count < high and min(math.log(count / ticks[-1]), math.log(high / count)) >= gap:
+            ticks.append(count)
+    if high > low:
+        ticks.append(high)
+    ax.set_xticks(ticks, [f"{n:,}" for n in ticks])
+    ax.xaxis.set_minor_locator(NullLocator())
+    ax.set_xlabel("Particle count, $N$")
+
+
 def plot_results(counts, direct_times, bh_times, output_path="benchmark.png"):
     """Export a publication-style mean-runtime plot for legacy callers.
 
@@ -213,36 +236,43 @@ def plot_results(counts, direct_times, bh_times, output_path="benchmark.png"):
     """
     import matplotlib.pyplot as plt
     from celestial_waltz.plotting import (
-        COLORS, export_figure, figure_size, label_panel, publication_style,
+        COLORS, export_figure, figure_size, label_panel, publication_style, style_axes,
     )
 
     counts, direct_times, bh_times = list(counts), list(direct_times), list(bh_times)
     if not counts or len(counts) != len(direct_times) or len(counts) != len(bh_times):
         raise ValueError("counts and timing series must have the same nonzero length")
+    if any(n <= 0 for n in counts):
+        raise ValueError("particle counts must be positive")
     if any(not math.isfinite(t) or t < 0 for t in direct_times + bh_times):
         raise ValueError("timing values must be finite and nonnegative")
     output_stem = Path(output_path).with_suffix("")
     with publication_style():
-        fig, ax = plt.subplots(figsize=figure_size(width="double", height_mm=85),
-                               layout="constrained")
+        fig, ax = plt.subplots(figsize=figure_size("double", height_mm=80))
+        fig.subplots_adjust(left=0.09, right=0.977, bottom=0.245, top=0.89)
         ax.plot(counts, [t * 1000 for t in direct_times], "o-",
                 color=COLORS["direct"], label="Direct summation", markerfacecolor="white")
         ax.plot(counts, [t * 1000 for t in bh_times], "s--",
-                color=COLORS["bh"], label="Barnes-Hut", markerfacecolor="white")
+                color=COLORS["bh"], label="Barnes–Hut", markerfacecolor="white")
         if min(direct_times + bh_times) > 0:
             ax.set_yscale("log")
-        ax.set(xlabel="Particle number, $N$", ylabel="Mean force-evaluation time (ms)")
-        label_panel(ax, "a", title="Force evaluation time")
-        ax.legend(loc="best")
+        _particle_axis(ax, counts)
+        ax.margins(y=0.17)
+        ax.set_ylabel("Mean time (ms)")
+        label_panel(ax, "a", title="CPU force evaluation")
+        style_axes(ax)
+        fig.legend(loc="lower center", bbox_to_anchor=(0.5, 0.02), ncols=2)
         caption = (
             "Mean CPU force-evaluation times supplied to the legacy plot_results interface. "
+            "The horizontal axis uses a logarithmic particle count scale. "
             "No replicate variability or force accuracy is inferred from these mean values. "
-            "Connecting lines are visual guides, not fitted scaling laws."
+            "Connecting lines guide the eye."
         )
         try:
             return export_figure(
                 fig, output_stem, caption=caption, data_sources=[],
                 metadata={"figure_type": "benchmark_runtime_legacy",
+                          "renderer_source_sha256": hashlib.sha256(Path(__file__).read_bytes()).hexdigest(),
                           "runtime_statistic": "supplied mean", "time_unit": "ms",
                           "particle_counts": counts},
             )
@@ -262,10 +292,10 @@ def plot_benchmark(result, output_dir, *, data_sources=None, show_replicates=Fal
     ``benchmark``. Optional plotting packages are imported only on demand.
     """
     import matplotlib.pyplot as plt
-    from matplotlib.ticker import ScalarFormatter
+    from matplotlib.ticker import MaxNLocator
     import numpy as np
     from celestial_waltz.plotting import (
-        COLORS, export_figure, figure_size, label_panel, publication_style,
+        COLORS, export_figure, figure_size, label_panel, publication_style, style_axes,
     )
 
     if isinstance(result, (str, os.PathLike)):
@@ -318,17 +348,17 @@ def plot_benchmark(result, output_dir, *, data_sources=None, show_replicates=Fal
             }
 
     with publication_style():
-        fig, axes = plt.subplots(1, 2, figsize=figure_size(width="double", height_mm=85),
-                                 layout="constrained")
+        fig, axes = plt.subplots(1, 2, figsize=figure_size("double", height_mm=80))
+        fig.subplots_adjust(left=0.09, right=0.977, bottom=0.245, top=0.89, wspace=0.28)
         styles = {"direct": ("o", "-", "Direct summation"),
-                  "bh": ("s", "--", "Barnes-Hut")}
+                  "bh": ("s", "--", "Barnes–Hut")}
         for mode, (marker, linestyle, label) in styles.items():
             quartiles = np.asarray([groups[mode, count]["quartiles"] for count in counts]).T
             q25, median, q75 = quartiles
             axes[0].errorbar(
                 counts, median, yerr=[median - q25, q75 - median],
                 marker=marker, linestyle=linestyle, color=COLORS[mode],
-                markerfacecolor="white", capsize=2.5, label=label, zorder=3,
+                markerfacecolor="white", capsize=3.5, elinewidth=0.8, zorder=3,
             )
             if show_replicates:
                 for count in counts:
@@ -340,16 +370,12 @@ def plot_benchmark(result, output_dir, *, data_sources=None, show_replicates=Fal
                 marker=marker, linestyle=linestyle, color=COLORS[mode],
                 markerfacecolor="white", label=label, zorder=3,
             )
-        for ax in axes:
-            ax.set_xscale("log", base=2)
-            ax.set_xticks(counts)
-            ax.xaxis.set_major_formatter(ScalarFormatter())
-            ax.set_xlabel("Particle number, $N$")
-            ax.margins(x=0.12)
         if all((group["times"] > 0).all() for group in groups.values()):
             axes[0].set_yscale("log")
-        axes[0].set_ylabel("Force-evaluation time (ms)")
-        axes[1].set_ylabel("Normalized RMS force error (%)")
+        axes[0].margins(y=0.17)
+        axes[0].set_ylabel("Median time (ms)")
+        axes[1].set_ylabel("Relative RMS force error (%)")
+        axes[1].yaxis.set_major_locator(MaxNLocator(nbins=6, steps=[1, 2, 2.5, 5, 10]))
         # Keep the direct-summation zero visible; no log transform or epsilon floor.
         errors = [group["error_percent"] for group in groups.values()
                   if math.isfinite(group["error_percent"])]
@@ -358,26 +384,31 @@ def plot_benchmark(result, output_dir, *, data_sources=None, show_replicates=Fal
             axes[1].set_ylim(-0.05, 0.5)
         else:
             axes[1].set_ylim(-0.07 * error_scale, 1.15 * error_scale)
-        label_panel(axes[0], "a", title="Runtime: median and IQR")
-        label_panel(axes[1], "b", title="Force accuracy")
-        axes[0].legend(loc="upper left")
+        for ax in axes:
+            _particle_axis(ax, counts)
+            style_axes(ax)
+        label_panel(axes[0], "a", title="CPU force evaluation")
+        label_panel(axes[1], "b", title="Agreement with direct summation")
+        fig.legend(loc="lower center", bbox_to_anchor=(0.5, 0.02), ncols=2)
 
+        scope = metadata["timing_scope"].replace("; includes", ", including").replace("; excludes", " and excluding")
         caption = (
             "Direct summation and Barnes-Hut force evaluation on identical seeded, "
             "fixed-total-mass particle fixtures. (a) Median elapsed wall-clock time with error bars "
-            "spanning the 25th to 75th percentiles (linear-interpolated sample quantiles). "
-            "Timing spread describes execution variability, not physical uncertainty. "
+            "spanning the 25th to 75th percentiles (linearly interpolated sample quantiles). "
+            "Intervals may be smaller than the markers. Timing spread describes execution variability. "
             "(b) Median normalized RMS acceleration error relative to direct summation, "
-            "expressed as a percentage: 100 times the RMS norm of the acceleration "
+            "expressed as 100 times the RMS norm of the acceleration "
             "difference divided by the RMS norm of the direct acceleration. "
             "The direct reference is zero on the linear accuracy axis. "
-            f"Particle counts: {', '.join(str(n) for n in counts)}; "
-            f"seed={metadata['seed']}; theta={metadata['theta']}; "
-            f"softening eps={metadata['eps']}; G={metadata['G']}; "
-            f"total mass={metadata['total_mass']}; {metadata['repeats']} repeats per solver "
-            f"and count; {metadata['warmup_evaluations_per_solver']} untimed warmup per solver. "
-            f"Fixture: {metadata['fixture']}. Scope: {metadata['timing_scope']}. "
-            "Connecting lines are visual guides, not fitted scaling laws."
+            f"Particle counts were {', '.join(str(n) for n in counts)}. "
+            f"Parameters were seed={metadata['seed']}, theta={metadata['theta']}, "
+            f"softening eps={metadata['eps']}, G={metadata['G']} and total mass={metadata['total_mass']}. "
+            f"Each solver used {metadata['repeats']} repeats per count after "
+            f"{metadata['warmup_evaluations_per_solver']} untimed warmup. "
+            f"The fixture was a {metadata['fixture'].replace('; ', ', ')}. "
+            f"Timings cover {scope}. "
+            "Connecting lines guide the eye."
         )
         if show_replicates:
             caption += " Faint points in panel (a) show individual timing replicates."
@@ -396,6 +427,7 @@ def plot_benchmark(result, output_dir, *, data_sources=None, show_replicates=Fal
                 "fixture", "timing_scope", "warmup_evaluations_per_solver")},
             "benchmark_environment": metadata.get("environment", {}),
             "benchmark_created_at_utc": metadata.get("created_at_utc"),
+            "benchmark_package_version": metadata.get("package_version"),
             "solver_source_sha256": metadata.get("solver_source_sha256"),
             "plotted_values": [
                 {"n_particles": count, "mode": mode,

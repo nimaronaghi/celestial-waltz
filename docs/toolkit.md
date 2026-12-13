@@ -161,8 +161,10 @@ The original Tkinter viewer is available from the source checkout:
 python galaxy_gui.py
 ```
 
-Historical galaxy images and animation scripts remain as illustrations. They
-are not evidence of the corrected solver's accuracy.
+The [figure guide](figure-guide.md) includes four CPU illustrations with
+full and magnified views. The [original animation](../images/galaxy_collision_big.gif)
+uses a rotating camera. Use the [measured encounter](encounter.md) to inspect
+fixed-scale motion and diagnostics.
 
 The experimental tensor backend requires PyTorch (`pip install -e '.[gpu]'`;
 choose an appropriate PyTorch build for CUDA). A modest demonstration is:

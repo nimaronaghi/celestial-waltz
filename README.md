@@ -9,12 +9,12 @@
 Follow two clusters through a close passage, then check how much their
 motion changes when you adjust the timestep or the GPU arithmetic.
 
-[One-page overview (PDF)](docs/Celestial-Waltz.pdf) · [Simulation walkthrough](docs/encounter.md) · [Research](docs/force-resolution.md) · [GPU benchmarks](docs/cuda.md) · [Quick start](#quick-start)
+[One-page overview (PDF)](docs/Celestial-Waltz.pdf) · [Simulation walkthrough](docs/encounter.md) · [Scientific figures](docs/figure-guide.md) · [Research](docs/force-resolution.md) · [GPU benchmarks](docs/cuda.md) · [Quick start](#quick-start)
 
 [![Blue and gold particle clouds approach, overlap and separate as a graph follows their centers of mass](examples/encounter/preview.gif)](examples/encounter/encounter.mp4)
 
 **Two clusters, 16,384 particles.** Each color follows the same particles
-throughout the run. The rings mark their centers of mass. The graph tracks
+throughout the run. The circle and square mark their centers of mass. The graph tracks
 the actual three-dimensional distance between those centers, including
 particles that leave the picture.
 
@@ -33,7 +33,7 @@ inner regions pass within one scale radius of each other again, while the
 centers of all the original particles are still about eight radii apart.
 The distant particles change what “separation” means.
 
-[Follow the encounter to time 150](docs/encounter.md#beyond-the-film) · [Inspect the particles from three frames](examples/encounter/checks/)
+[Follow the encounter to time 150](docs/encounter.md#beyond-the-film) · [Three snapshots (PDF)](examples/encounter/snapshots.pdf) · [Particle data](examples/encounter/checks/)
 
 | Implementation | How it is checked |
 |---|---|
@@ -69,7 +69,7 @@ integration, diagnostics and storage.
 
 ![Performance and agreement with the CPU reference across four CUDA modes](examples/cuda/precision.png)
 
-The bars span the middle half of nine timed repeats on one snapshot per size.
+The bars in panel (a) span the middle half of nine timed repeats on one snapshot per size.
 At 32,768 particles, [timings shifted sharply during the run](docs/cuda.md#timing-shift-within-the-largest-fixture).
 That point cannot establish how performance scales with size.
 

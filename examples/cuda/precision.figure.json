@@ -3,20 +3,20 @@
   "package_version": "0.3.0",
   "python_version": "3.12.14",
   "matplotlib_version": "3.11.2",
-  "style": "celestial-waltz research house style",
+  "style": "Celestial Waltz astronomy figures",
   "font": "STIXGeneral",
   "math_font": "STIX",
   "base_font_pt": 8,
   "axes_label_font_pt": 9,
   "width_mm": 183.0,
-  "height_mm": 85.0,
+  "height_mm": 135.0,
   "png_dpi": 600,
   "formats": [
     "pdf",
     "svg",
     "png"
   ],
-  "caption": "NVIDIA GeForce RTX 5060 Laptop GPU, direct Plummer sums at softening 0.05, G=M=a=1. Panel a counts N\u00b2 ordered interactions including the zero diagonal. Markers and bars show median and interquartile range across 9 resident CUDA event measurements. Compilation, validation, transfers and integration are excluded. Panel b compares all acceleration components with a blocked NumPy FP64 reference for one shared seeded realization per N. Lower is better. These are roundoff comparisons on discrete fields, separate from continuum sampling error.",
+  "caption": "NVIDIA GeForce RTX 5060 Laptop GPU, direct Plummer sums at softening 0.05, G=M=a=1. Panel a counts N\u00b2 ordered interactions including the zero diagonal. Markers and bars show median and interquartile range across 9 resident CUDA event measurements. Compilation, validation, transfers and integration are excluded. Panel b compares all acceleration components with a blocked NumPy FP64 reference for one shared seeded realization per N. Panel c divides each mode's kernel times on the largest fixture by its first timed repeat. Indices give the order of resident GPU measurements from zero. Panel d resolves the two nearly coincident curves in b by dividing the ordinary FP32 error by each alternative's error. Markers in a, b and d are offset within each particle count for legibility. Higher ratios indicate closer agreement with the same reference. These are discrete force comparisons.",
   "sources": [
     {
       "file": "benchmark.json",
@@ -31,9 +31,10 @@
       "sha256": "f71c34f5aedd1c6543bd2d8aea292afa00c7b50af969adba7804b25dbcf43860"
     }
   ],
-  "style_source_sha256": "5b071019823e03a7ccfe2dde242a84fac19c71794c4beb8107c6282dea612d12",
+  "style_source_sha256": "3d4515446280680969d21e30489b0b3b1ce6a7638490e068ee71e2fdaab84a65",
+  "layout_warnings": [],
   "figure_metadata": {
     "title": "CUDA throughput and precision",
-    "renderer_sha256": "730ed7662665f686f6196f4b6a1637a69ca97fcbdf18f6bef0155961bc3795c6"
+    "renderer_sha256": "f38d5c527c64c0d6b3372cae91f7d4d240b8131bafc976b032f2da03d2384472"
   }
 }

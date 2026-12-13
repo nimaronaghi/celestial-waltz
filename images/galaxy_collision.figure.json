@@ -1,0 +1,55 @@
+{
+  "schema_version": 1,
+  "package_version": "0.3.0",
+  "python_version": "3.12.14",
+  "matplotlib_version": "3.11.2",
+  "style": "Celestial Waltz astronomy figures",
+  "font": "STIXGeneral",
+  "math_font": "STIX",
+  "base_font_pt": 8,
+  "axes_label_font_pt": 9,
+  "width_mm": 183.0,
+  "height_mm": 94.0,
+  "png_dpi": 600,
+  "formats": [
+    "pdf",
+    "svg",
+    "png"
+  ],
+  "caption": "Two interacting toy spirals. Illustrative projection of 600 unit-mass particles in code units with G = 1, seed 42 and t = 2. Blue circles and vermilion triangles identify the first and second original groups in particle order. The initial centroid separation is four and the initial relative speed is one. Each group contains 300 particles. The Barnes-Hut solver used opening angle 0.5, softening 0.05 and 200 leapfrog steps of size 0.01. The snapshot illustrates a nonequilibrium model without a convergence test. Panel a covers all particles. Panel b shows 316 particle centers inside a square about the coordinate-wise median. Its half-width is the median projected distance from that point. The two panels have different ranges and retain equal horizontal and vertical units.",
+  "sources": [
+    {
+      "file": "galaxy_collision.csv",
+      "sha256": "ae9ad2f0af53d67228750425e9c63d1fbbf2521207f0ff209917aab9d364ca5f"
+    }
+  ],
+  "style_source_sha256": "3d4515446280680969d21e30489b0b3b1ce6a7638490e068ee71e2fdaab84a65",
+  "layout_warnings": [],
+  "figure_metadata": {
+    "title": "Two interacting toy spirals",
+    "initial": "two_galaxies",
+    "seed": 42,
+    "time": 2.0,
+    "steps": 200,
+    "particles": 600,
+    "particles_per_group": 300,
+    "G": 1,
+    "particle_mass": 1,
+    "projection": "xy",
+    "source_sha256": {
+      "generate_images.py": "fc49bc1b7c320507cd5e751918b74acef759d9deddf756eb606bd9c62440658a",
+      "nbody.py": "f1d81f45825781f7041e11e4fcb4daad6fdaa460957483372b601c37059f8a13"
+    },
+    "mode": "bh",
+    "integrator": "leapfrog",
+    "dt": 0.01,
+    "theta": 0.5,
+    "eps": 0.05,
+    "center_xy": [
+      12.836565188492143,
+      -4.257954592045808
+    ],
+    "crop_half_width": 1.5561583935298655,
+    "crop_particles": 316
+  }
+}

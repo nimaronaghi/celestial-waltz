@@ -29,7 +29,7 @@ class TestScientificFigures(unittest.TestCase):
         from matplotlib.figure import Figure
         from celestial_waltz.plotting import figure_size
 
-        fig = Figure(figsize=figure_size("single", height_mm=45))
+        fig = Figure(figsize=figure_size("single", height_mm=45), layout="constrained")
         FigureCanvasAgg(fig)
         fig.subplots().plot([0, 1], [0, 1])
         return fig
@@ -80,6 +80,7 @@ class TestScientificFigures(unittest.TestCase):
             self.assertAlmostEqual(x1 - x0, expected_points[0], delta=1e-5)
             self.assertAlmostEqual(y1 - y0, expected_points[1], delta=1e-5)
             manifest = json.loads(paths["figure.json"].read_text(encoding="utf-8"))
+            self.assertEqual(manifest["layout_warnings"], [])
             self.assertEqual(manifest["sources"], [{"file": source.name, "sha256": original_hash[source.name]}])
             self.assertEqual(self.hashes([source]), original_hash)
             self.assertEqual(paths["caption.txt"].read_text(encoding="utf-8").strip(),

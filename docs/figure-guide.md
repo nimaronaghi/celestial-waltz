@@ -1,77 +1,64 @@
-# Scientific figure guide
+# Scientific figures
 
-Figures in this repository are generated from saved numerical data. Their
-purpose is to make the evidence, numerical assumptions, and limitations easy
-to inspect. The design is a consistent scientific house style, not a claim of
-compliance with every journal or of research novelty.
+[Project](../README.md) · [Encounter](encounter.md) · [Numerical verification](physics-verification.md) · [Softening study](force-resolution.md) · [GPU measurements](cuda.md)
+
+Select a figure title for the 600 dpi PNG. The PDF embeds the fonts and preserves vector axes, labels, symbols and lines. The SVG retains editable text. Each caption travels separately from the artwork.
+
+| Figure | Manuscript artwork | Evidence |
+|---|---|---|
+| [Three frames on one count scale](../examples/encounter/snapshots.png) | [PDF](../examples/encounter/snapshots.pdf) · [SVG](../examples/encounter/snapshots.svg) | [Caption](../examples/encounter/snapshots.caption.txt) · [Inputs](../examples/encounter/snapshots.figure.json) |
+| [Return passage and numerical sensitivity](../examples/encounter/checks/checks.png) | [PDF](../examples/encounter/checks/checks.pdf) · [SVG](../examples/encounter/checks/checks.svg) | [Caption](../examples/encounter/checks/checks.caption.txt) · [Inputs](../examples/encounter/checks/checks.figure.json) |
+| [CUDA performance and precision](../examples/cuda/precision.png) | [PDF](../examples/cuda/precision.pdf) · [SVG](../examples/cuda/precision.svg) | [Caption](../examples/cuda/precision.caption.txt) · [Inputs](../examples/cuda/precision.figure.json) |
+| [Where smoothing helps](../examples/softening/profile.png) | [PDF](../examples/softening/profile.pdf) · [SVG](../examples/softening/profile.svg) | [Caption](../examples/softening/profile.caption.txt) · [Inputs](../examples/softening/profile.figure.json) |
+| [Regional error and uncertainty](../examples/softening/resolution.png) | [PDF](../examples/softening/resolution.pdf) · [SVG](../examples/softening/resolution.svg) | [Caption](../examples/softening/resolution.caption.txt) · [Inputs](../examples/softening/resolution.figure.json) |
+| [Circular-orbit verification](../examples/validation/validation.png) | [PDF](../examples/validation/validation.pdf) · [SVG](../examples/validation/validation.svg) | [Caption](../examples/validation/validation.caption.txt) · [Inputs](../examples/validation/validation.figure.json) |
+| [CPU runtime and force error](../examples/force-benchmark/benchmark.png) | [PDF](../examples/force-benchmark/benchmark.pdf) · [SVG](../examples/force-benchmark/benchmark.svg) | [Caption](../examples/force-benchmark/benchmark.caption.txt) · [Inputs](../examples/force-benchmark/benchmark.figure.json) |
+| [Isolated Plummer sample](../images/plummer_sphere.png) | [PDF](../images/plummer_sphere.pdf) · [SVG](../images/plummer_sphere.svg) | [Caption](../images/plummer_sphere.caption.txt) · [Inputs](../images/plummer_sphere.figure.json) |
+| [Disk with exponential starting radii](../images/kuzmin_disk.png) | [PDF](../images/kuzmin_disk.pdf) · [SVG](../images/kuzmin_disk.svg) | [Caption](../images/kuzmin_disk.caption.txt) · [Inputs](../images/kuzmin_disk.figure.json) |
+| [Toy spiral after evolution](../images/spiral_galaxy.png) | [PDF](../images/spiral_galaxy.pdf) · [SVG](../images/spiral_galaxy.svg) | [Caption](../images/spiral_galaxy.caption.txt) · [Inputs](../images/spiral_galaxy.figure.json) |
+| [Interaction of two toy spirals](../images/galaxy_collision.png) | [PDF](../images/galaxy_collision.pdf) · [SVG](../images/galaxy_collision.svg) | [Caption](../images/galaxy_collision.caption.txt) · [Inputs](../images/galaxy_collision.figure.json) |
+
+The last four entries illustrate the older initial conditions. Each left panel includes every particle. The companion panel magnifies a square centered on the coordinate-wise median. Both axes have the same length per code unit. The titles report how many particle centers lie inside the crop. See [the saved coordinates](../images/) and [gallery generator](../generate_images.py). The filenames retain the historical names of the examples. In particular, the disk uses exponential initial radii.
 
 ## Redraw existing results
 
-Install the optional plotting dependencies once, then render the saved examples:
+Run the following in a checkout. The commands read the deposited tables, particle states and parameters. They leave the archived experiments in place. The profile command also evaluates a one-dimensional radius grid from the same saved policy choices.
 
 ```bash
-python -m pip install -e '.[plot]'
-celestial-waltz figures --validation examples/validation --benchmark examples/force-benchmark
-```
-
-This command reads the existing reports and CSV files and redraws their
-figures. It does not rerun integration or timing measurements. To put the
-exports in a separate directory:
-
-```bash
+python -m pip install -e ".[plot,study]"
 celestial-waltz figures --validation examples/validation --benchmark examples/force-benchmark --output results/figures
+celestial-waltz study-figures --study examples/softening --cuda examples/cuda --output results/figures
+celestial-waltz profile --output results/figures
+celestial-waltz plate --output results/figures
+celestial-waltz passage-figure --output results/figures
+python generate_images.py --from-csv images --output results/gallery
 ```
 
-That output contains `validation/` and `benchmark/` subdirectories. The base
-filename is `validation` or `benchmark`, respectively:
-
-| Export | Use |
-|---|---|
-| `.pdf` | Vector figure for a manuscript or report |
-| `.svg` | Vector figure with editable text; downstream tools need STIXGeneral for matching typography |
-| `.png` | 600 dpi raster preview and document embedding |
-| `.caption.txt` | Figure caption describing the plotted experiment |
-| `.figure.json` | Input hashes, renderer identity, environment, and physical export dimensions |
-
-Keep captions and provenance with the image files. Raw CSV/JSON measurements
-remain the numerical record. A new benchmark run produces new timings;
-changing typography or layout should not silently replace those measurements.
-The [methods document](numerical-methods.md) gives commands for new experiments
-and explains how to interpret their results.
+Omit `--from-csv images` to rerun the four CPU examples. To recreate the film and its time series, see the [encounter recipe](encounter.md#reproduction). The video uses larger, light-on-dark type for playback. The [three-panel figure](../examples/encounter/snapshots.pdf) uses square cells, a common count scale and a white background for print.
 
 ## Physical layout and typography
 
-The shared `publication_style`, `figure_size`, and `export_figure` functions
-control sizing and output. This iteration has no CLI width or dpi switches.
-New figure types should use those shared functions rather than redefine fonts,
-colors, or export behavior independently.
+All eleven figures use the same [Matplotlib style and exporter](../celestial_waltz/plotting.py). The double-column canvas is 183 mm wide. Heights vary to fit each panel arrangement. Keep the aspect ratio fixed during placement.
 
-| Property | House default |
+| Property | Print setting |
 |---|---|
-| Double-column width | 183 mm |
-| Single-column width for future figures | 89 mm |
-| Four-panel validation figure | 183 × 132 mm |
-| Two-panel force benchmark | 183 × 85 mm |
-| Typeface | STIXGeneral serif with matching mathematical notation |
-| Base, tick, and legend text | 8 pt at the intended physical size; convergence legend 7 pt |
-| Axis labels | 9 pt |
-| Panel labels | 9 pt bold |
-| Raster export | 600 dpi |
-| Vector exports | PDF and SVG |
+| Lettering and equations | STIXGeneral and STIX math |
+| Tick labels and keys | 8 pt |
+| Axis labels and panel headings | 9 pt |
+| Frame and major ticks | 0.65 pt, inward on all sides |
+| Minor ticks and guides | 0.5 pt |
+| Ordinary series | 1.25 pt, with distinct markers or dash patterns |
+| Density fields | Equal-area bins and square-root count scales |
+| Raster copies | 600 dpi at the recorded dimensions |
 
-These are physical sizes, not instructions to stretch an image after export.
-Inspect the PDF at its intended placement size. A 600 dpi PNG preserves raster
-detail but cannot compensate for unreadable labels or a poor layout. Prefer
-the vector PDF when placing line plots in a manuscript. The PDF embeds fonts;
-the SVG preserves editable text and depends on STIXGeneral being installed in
-the downstream viewer or editor. Font substitution can change SVG spacing,
-so inspect the file after opening it on another system.
+The [AAS Graphics Guide](https://journals.aas.org/graphics-guide/) discusses single-page vector artwork, minimum stroke widths, accessible color and a static counterpart for an animation. [MNRAS instructions for authors](https://academic.oup.com/mnras/pages/General_Instructions) emphasize checking lettering at final size, around 8 pt. These choices aim for legibility in an astronomy manuscript. Check the target journal’s exact column width and requirements before submission. Reducing a wide multi-panel figure to a single column would make its labels too small.
 
-Panel labels establish reading order. Series use redundant visual distinctions
-such as color, marker shape, and line pattern so that color is not the sole
-identifier. Axis labels define physical or normalized quantities; legends
-identify methods, while captions describe the experiment. Keep long parameter
-lists and interpretation outside the plotting area.
+### Checks before using a figure
+
+- The [layout check](../celestial_waltz/figure_checks.py) looks for clipped text, intersecting tick labels, and legends covering lines or point centers. Each figure manifest records any warnings. The [release test](../tests/test_published_figures.py) checks the shipped dimensions, captions, renderer and measurement hashes.
+- Inspect the final PDF in color and grayscale. A layout check cannot assess a dense point field, the visibility of a faint line or every mathematical glyph. Near-coincident data are separated with distinct markers, paired offsets within count categories, or a second panel showing a ratio. Any offset is described in the caption.
+- SVG viewers need STIXGeneral installed. Confirm the spacing again after importing into design software. Use the PDF for stable placement.
+- Keep each export with its `.caption.txt` and `.figure.json` files. The experiment reports identify the solver that generated the measurements. The figure manifests identify the code that rendered them.
 
 ## Reading the validation figure
 
@@ -110,7 +97,7 @@ with direct Newtonian gravity. Two particles of mass $1/2$ have total mass
 $M=1$, initial separation $d_0=1$, opposite tangential speeds $1/2$, $G=1$, and
 zero softening. The analytic period is $P=2\pi$. Leapfrog and classical RK4 are
 integrated for $3P$ at 64, 128, and 256 steps per period. (a) The first particle's
-orbit compared with the analytic solution, using 256 steps per period.
+orbit compared with the analytic solution, with staggered samples from the last period at 256 steps per period.
 (b) Its position-error norm divided by $d_0$ at the same resolution.
 (c) Final position error at $3P$ versus $h=\Delta t/P$; the $h^2$ and $h^4$
 guides are normalized to 0.4 times the corresponding finest-resolution error,
@@ -176,22 +163,3 @@ layout edits, retain the generated originals and record those edits separately.
 Do not change data values to improve visual agreement, suppress inconvenient
 samples, or relabel runtime variability as physical uncertainty. Preserve raw
 values and explain any normalization, omission, or aggregation in the caption.
-
-## Adapting to a journal
-
-The [AAS Graphics Guide](https://journals.aas.org/graphics-guide/) favors vector
-PDF/EPS, legible type and strokes, and distinctions beyond color. Its guidance
-also covers raster resolution and the placement of panel labels. These are
-useful design checks, rather than a certification of this export preset.
-
-[Nature's final-submission guide](https://www.nature.com/nature/for-authors/final-submission)
-provides 89 mm and 183 mm widths and calls for editable vector line art. Its
-ordinary text-size guidance differs from this repository's 8–9 pt serif style;
-Nature's [research-figure specifications](https://research-figure-guide.nature.com/figures/preparing-figures-our-specifications/)
-also recommend standard sans-serif fonts and accessible colors. The shared
-widths therefore do not make this a Nature-specific preset.
-
-Before submission, consult the chosen journal's current instructions for figure
-size, fonts, panel lettering, file format, and captions. Review exported figures
-at final size, in grayscale, and with the actual manuscript layout. The
-publisher's requirements take precedence over this repository's house style.
