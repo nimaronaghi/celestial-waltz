@@ -1,0 +1,47 @@
+{
+  "package": "0.3.0",
+  "python": "3.12.14",
+  "platform": "Windows-11-10.0.26300-SP0",
+  "numpy": "2.5.5",
+  "source_sha256": {
+    "study.py": "22596c144ec478ae1e86c1bec0ade2687ff43c946837c8e9ec12c3c0172b152f",
+    "softening.py": "7af7600afafefb91e657d225a1995cfe990bd4cc1a1303afbaf06115ca99df14",
+    "fields.py": "7f30fb01efec64f057c1b60cf8bc2e33c461adbbf625a5fb31f3b1c027c050a5",
+    "gravity.cu": "b4fffda4effe7da9aa7b5ba0ad61b9f8cfe703e604c1be865d0c3c4e1a5ab629"
+  },
+  "cupy": "14.2.0",
+  "gpu": "NVIDIA GeForce RTX 5060 Laptop GPU",
+  "compute_capability": "120",
+  "driver_api": 13040,
+  "runtime": 12090,
+  "nodes": 64,
+  "steps_per_octave": 256,
+  "counts": [
+    256,
+    1024,
+    4096,
+    16384,
+    65536
+  ],
+  "tails": [
+    0.1,
+    0.2,
+    0.3
+  ],
+  "principal_tail": 0.2,
+  "backend": "cuda",
+  "quick": false,
+  "realizations": 512,
+  "probes_per_shell": 128,
+  "precision": "float64",
+  "seed": 1730,
+  "bootstraps": 4096,
+  "ordered_interactions": 102978551808,
+  "data_sha256": {
+    "clouds.csv": "8908aec28144ffe831af50360b1d4e841c12f60da791345cf4752f06e65ba2ae",
+    "comparison.csv": "565a5a466f3c9021f8615406e46c609cbb68aae255e62014b2e8b83361fd420e",
+    "moments.csv": "a7df100bb2a1efb0e9d7f1031f0b66dccb58888e450a73db010b75427f78e638",
+    "policies.csv": "1ba6dcf58c82bf7d030cdd7e2ed1e1e2765b12684e21b4a8111040a0641e6c49",
+    "refinement.csv": "c0f565c0a7d67c01a4e83ede4642e45e8f50f075f1c6b932c501e227130dc6bd"
+  }
+}

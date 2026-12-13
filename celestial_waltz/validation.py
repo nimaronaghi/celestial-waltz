@@ -88,9 +88,12 @@ def generate_report(output, *, orbits=3, plot=False):
     trajectories = {}
     orders = {}
     checks = {}
+    resolutions = [64, 128, 256, 512, 1024]
+    # Keep the original 256-step conservation check when adding finer runs.
+    checked_resolutions = [n for n in resolutions if n >= 256]
     for integrator, minimum_order in (("leapfrog", 1.8), ("rk4", 3.6)):
         results = []
-        for steps in (64, 128, 256):
+        for steps in resolutions:
             summary, rows = orbit_experiment(integrator, steps, orbits)
             summaries.append(summary)
             results.append(summary)
@@ -101,9 +104,11 @@ def generate_report(output, *, orbits=3, plot=False):
                               for a, b in zip(errors, errors[1:])]
         checks[f"{integrator}_convergence"] = all(
             order is not None and order >= minimum_order for order in orders[integrator])
-        checks[f"{integrator}_energy"] = results[-1]["max_relative_energy_error"] < 1e-4
-        checks[f"{integrator}_momentum"] = results[-1]["max_momentum_error"] < 1e-12
-        checks[f"{integrator}_angular_momentum"] = results[-1]["max_angular_momentum_error"] < 1e-6
+        checked = [r for r in results if r["steps_per_orbit"] in checked_resolutions]
+        checks[f"{integrator}_energy"] = all(r["max_relative_energy_error"] < 1e-4 for r in checked)
+        checks[f"{integrator}_momentum"] = all(r["max_momentum_error"] < 1e-12 for r in checked)
+        checks[f"{integrator}_angular_momentum"] = all(
+            r["max_angular_momentum_error"] < 1e-6 for r in checked)
     _write_csv(output / "convergence.csv", summaries)
     report = {
         "package_version": __version__, "python": platform.python_version(),
@@ -111,12 +116,12 @@ def generate_report(output, *, orbits=3, plot=False):
         "platform": platform.platform(),
         "problem": {"G": 1.0, "total_mass": 1.0, "separation": 1.0,
                     "softening": 0.0, "period": 2 * math.pi, "orbits": orbits,
-                    "solver": "direct", "steps_per_orbit": [64, 128, 256]},
+                    "solver": "direct", "steps_per_orbit": resolutions},
         "acceptance_criteria": {"minimum_order": {"leapfrog": 1.8, "rk4": 3.6},
                                 "max_relative_energy_error": 1e-4,
                                 "max_momentum_error": 1e-12,
                                 "max_angular_momentum_error": 1e-6,
-                                "invariants_evaluated_at_steps_per_orbit": 256},
+                                "invariants_evaluated_at_steps_per_orbit": checked_resolutions},
         "observed_orders": orders, "checks": checks,
         "passed": all(checks.values()), "experiments": summaries,
     }
@@ -130,10 +135,10 @@ def plot_report(output, summaries, trajectories, report=None, *, data_sources=No
     """Export a four-panel verification figure with a standalone caption."""
     from matplotlib.backends.backend_agg import FigureCanvasAgg
     from matplotlib.figure import Figure
-    from matplotlib.ticker import AutoMinorLocator, MaxNLocator
+    from matplotlib.ticker import AutoMinorLocator, LogLocator, MaxNLocator, NullFormatter, NullLocator
     from .plotting import (
         COLORS, export_figure, figure_size, label_panel,
-        positive_or_nan, publication_style,
+        positive_or_nan, publication_style, style_axes,
     )
 
     output = Path(output)
@@ -151,52 +156,70 @@ def plot_report(output, summaries, trajectories, report=None, *, data_sources=No
                         ("report.json", "convergence.csv", "leapfrog_trajectory.csv", "rk4_trajectory.csv")
                         if (output / name).is_file()]
 
+    # The report lists refinements from coarse to fine. The plot runs in the
+    # other direction because the abscissa is the timestep, not its reciprocal.
+    observed = report.get("observed_orders", {})
+    counts = problem.get("steps_per_orbit", [])
+    order_text = ""
+    if observed and len(counts) > 1:
+        def orders(name):
+            return ", ".join("undefined" if p is None else f"{p:.4f}" for p in observed[name])
+        steps_text = ", ".join(map(str, counts))
+        order_text = (f"For successive refinements ({steps_text} steps per period), observed "
+                      f"orders are {orders('leapfrog')} for leapfrog and {orders('rk4')} for RK4. ")
     caption = (
         f"Circular-binary verification of the direct Newtonian solver. "
         f"Two equal masses have total mass M={problem.get('total_mass', 1):g}, "
         f"initial separation d0={separation:g}, G={problem.get('G', 1):g}, and "
         f"softening epsilon={problem.get('softening', 0):g}, in code units. "
-        f"(a) The first particle's orbit at {steps_per_orbit} steps per period, "
-        f"compared with the analytic circular solution. "
+        f"(a) The first particle's analytic orbit with staggered markers for numerical "
+        f"positions in the last period, computed at {steps_per_orbit} steps per period. "
         f"(b) Position residual norm, normalized by d0, across {orbits:g} periods "
         f"at the same resolution. (c) Final position residual after {orbits:g} periods "
-        f"versus normalized timestep h=Delta t/P. Reference slopes h^2 and h^4 "
-        f"are normalized to 0.4 times the finest measured error for the corresponding "
-        f"method; they are guides, not fits. "
+        f"versus normalized timestep h=Delta t/P. {order_text}"
+        f"The h^2 and h^4 guides show asymptotic orders, each scaled to 0.4 times the "
+        f"corresponding finest measured error. Finite-step estimates can exceed these orders. "
         f"(d) Absolute relative energy error at {steps_per_orbit} steps per period. "
-        f"Exact zeros are omitted from logarithmic axes; positive values are not clipped. "
-        f"These are deterministic numerical errors, not statistical confidence intervals. "
-        f"This experiment verifies a smooth two-body problem and does not establish "
-        f"accuracy for arbitrary many-body systems or galaxy initial conditions."
+        f"Logarithmic axes omit exact zeros and retain all positive measurements. "
+        f"These deterministic numerical errors apply to this smooth two-body problem."
     )
     styles = {
         "leapfrog": {"color": COLORS["leapfrog"], "linestyle": "-", "marker": "o", "label": "Leapfrog"},
         "rk4": {"color": COLORS["rk4"], "linestyle": "--", "marker": "s", "label": "RK4"},
     }
     with publication_style():
-        fig = Figure(figsize=figure_size(height_mm=132), layout="constrained")
+        fig = Figure(figsize=figure_size("double", height_mm=158))
         FigureCanvasAgg(fig)
-        axes = fig.subplots(2, 2)
+        # A square orbit and a wider time series share a row. Reserve a separate
+        # strip below the panels for one legend across all four measurements.
+        axes = fig.subplots(2, 2, width_ratios=(0.635, 1))
+        fig.subplots_adjust(left=0.092, right=0.977, bottom=0.12, top=0.94,
+                            wspace=0.30, hspace=0.36)
         orbit, residual, convergence, energy = axes.flat
         try:
             reference = trajectories["leapfrog"]
-            orbit.plot([row["analytic_x"] / separation for row in reference],
-                       [row["analytic_y"] / separation for row in reference],
-                       color=COLORS["reference"], lw=1.3, label="Analytic")
-            for integrator, style in styles.items():
+            analytic, = orbit.plot([row["analytic_x"] / separation for row in reference],
+                                   [row["analytic_y"] / separation for row in reference],
+                                   color=COLORS["reference"], label="Analytic orbit")
+            guides = []
+            for index, (integrator, style) in enumerate(styles.items()):
                 rows = trajectories[integrator]
                 time = [row["time"] / period for row in rows]
-                # Sparse open markers keep overlapping orbits distinguishable in print.
+                # Stagger marker phases at actual saved samples along the last orbit.
+                stride = max(2, steps_per_orbit // 16)
+                start = steps - steps_per_orbit + index * (stride // 2)
                 orbit.plot([row["x"] / separation for row in rows],
                            [row["y"] / separation for row in rows],
-                           **style, markevery=max(1, steps_per_orbit // 10),
-                           mfc="white", ms=2.5, lw=0.8, alpha=0.9)
+                           color=style["color"], marker=style["marker"], linestyle="none",
+                           markevery=slice(start, steps, stride), mfc="white")
+                spacing = max(1, steps // 12)
+                markers = (spacing // 2, spacing)
                 residual.semilogy(time,
                                  positive_or_nan([row["position_error"] / separation for row in rows]),
-                                 **style, markevery=max(1, steps // 12), mfc="white", ms=3)
+                                 **style, markevery=markers, mfc="white")
                 energy.semilogy(time,
                                positive_or_nan([row["relative_energy_error"] for row in rows]),
-                               **style, markevery=max(1, steps // 12), mfc="white", ms=3)
+                               **style, markevery=markers, mfc="white")
                 selected = sorted((row for row in summaries if row["integrator"] == integrator),
                                   key=lambda row: row["dt"])
                 h = [row["dt"] / period for row in selected]
@@ -205,42 +228,54 @@ def plot_report(output, summaries, trajectories, report=None, *, data_sources=No
                 order = 2 if integrator == "leapfrog" else 4
                 if errors[0] > 0:
                     guide = [0.4 * errors[0] * (value / h[0]) ** order for value in h]
-                    convergence.loglog(h, guide, color="0.45",
-                                       linestyle=":" if order == 2 else "-.",
-                                       lw=0.8, label=rf"$h^{order}$ guide")
+                    line, = convergence.loglog(h, guide, color=COLORS["reference"],
+                                               linestyle=":" if order == 2 else "-.",
+                                               lw=0.9, label=rf"$h^{order}$ guide")
+                    guides.append(line)
             orbit.set(xlabel=r"$x/d_0$", ylabel=r"$y/d_0$", aspect="equal",
                       xlim=(-0.6, 0.6), ylim=(-0.6, 0.6),
                       xticks=(-0.5, 0, 0.5), yticks=(-0.5, 0, 0.5))
             orbit.xaxis.set_minor_locator(AutoMinorLocator(2))
             orbit.yaxis.set_minor_locator(AutoMinorLocator(2))
-            residual.set(xlabel=r"$t/P$", ylabel=r"$\|\delta\mathbf{r}\|/d_0$", xlim=(0, orbits))
+            residual.set(xlabel=r"Time, $t/P$", ylabel=r"$\|\delta\mathbf{r}\|/d_0$")
             convergence.set(xlabel=r"$h=\Delta t/P$", ylabel=r"$\|\delta\mathbf{r}(t_{\mathrm{f}})\|/d_0$")
-            energy.set(xlabel=r"$t/P$", ylabel=r"$|E(t)-E_0|/|E_0|$", xlim=(0, orbits))
+            resolutions = sorted({int(row["steps_per_orbit"]) for row in summaries}, reverse=True)
+            convergence.set_xticks([1 / n for n in resolutions], [f"1/{n}" for n in resolutions])
+            convergence.xaxis.set_minor_locator(NullLocator())
+            convergence.margins(x=0.10, y=0.17)
+            energy.set(xlabel=r"Time, $t/P$", ylabel=r"$|E(t)-E_0|/|E_0|$")
             for axis in (residual, energy):
-                axis.xaxis.set_major_locator(MaxNLocator(nbins=4, integer=True, min_n_ticks=3))
+                axis.set_xlim(-0.025 * orbits, 1.025 * orbits)
+                axis.margins(y=0.055 if axis is residual else 0.07)
+                axis.yaxis.set_major_locator(LogLocator(numticks=7))
+                axis.xaxis.set_major_locator(MaxNLocator(nbins=7, steps=(1, 2, 2.5, 5, 10)))
                 axis.xaxis.set_minor_locator(AutoMinorLocator(2))
                 # Zero-only data have no positive values to define logarithmic limits.
                 if not any(math.isfinite(value) and value > 0 for line in axis.lines for value in line.get_ydata()):
                     axis.set_ylim(1e-16, 1.0)
                     axis.text(0.5, 0.5, "No positive errors to display",
                               ha="center", va="center", transform=axis.transAxes)
-            orbit.legend(loc="center")
-            residual.legend(loc="lower right")
-            convergence.legend(loc="center left", bbox_to_anchor=(0.02, 0.57),
-                               ncols=2, columnspacing=0.8,
-                               handlelength=1.8, fontsize=7)
-            energy.legend(loc="lower right")
+            handles = [analytic, *residual.lines, *guides]
+            fig.legend(handles=handles, loc="lower center", bbox_to_anchor=(0.5, 0.01),
+                       ncols=len(handles))
             for axis, letter, title in zip(
                     axes.flat, "abcd",
-                    ("Orbit", "Position residual", "Timestep convergence", "Energy conservation")):
+                    ("Circular orbit", "Position residual", "Timestep convergence", "Energy conservation")):
+                if axis is not orbit:
+                    axis.yaxis.set_minor_locator(LogLocator(subs=(1, 2, 5), numticks=15))
+                    axis.yaxis.set_minor_formatter(NullFormatter())
+                style_axes(axis, grid=axis is not orbit)
                 label_panel(axis, letter, title)
             return export_figure(
                 fig, output / "validation", caption=caption, data_sources=data_sources,
                 metadata={
                     "title": "Circular-binary numerical verification",
                     "renderer_source_sha256": hashlib.sha256(Path(__file__).read_bytes()).hexdigest(),
+                    "solver_source_sha256": report.get("solver_source_sha256"),
+                    "solver_package_version": report.get("package_version"),
                     "normalized_time": "t/P", "normalized_length": "r/d0",
                     "log_zero_policy": "Nonpositive/undefined values omitted; no positive-value floor",
+                    "observed_orders": observed,
                     "convergence_reference_orders": [2, 4], "reference_guides_are_fits": False,
                     "problem": problem,
                 },

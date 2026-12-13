@@ -1,0 +1,96 @@
+{
+  "schema_version": 1,
+  "package_version": "0.3.0",
+  "python_version": "3.12.14",
+  "matplotlib_version": "3.11.2",
+  "style": "Celestial Waltz astronomy figures",
+  "font": "STIXGeneral",
+  "math_font": "STIX",
+  "base_font_pt": 8,
+  "axes_label_font_pt": 9,
+  "width_mm": 183.0,
+  "height_mm": 86.0,
+  "png_dpi": 600,
+  "formats": [
+    "pdf",
+    "svg",
+    "png"
+  ],
+  "caption": "Two Plummer groups during the film. The panels show the initial state, the smallest sampled centroid separation within the movie and the final movie frame. The times t use dimensionless simulation units at the original timestep h = 0.0208333. The simulation follows 16,384 equal-mass particles. Each cell of side a/8 counts particles from both groups in projection. The film panels and the full views after the film use the same x-y window and square-root color scale. Panels a to c contain 16,052, 16,241 and 15,996 visible particles from left to right. Circles mark the projected centroid of original group A and squares that of B. Both centroids and their three-dimensional separation d use all original members, even those outside the window. The unit a is the Plummer scale radius.",
+  "sources": [
+    {
+      "file": "run.json",
+      "sha256": "029d7c345b149ce7412773edde6e274df1b628d6cc43e723f4d5f63d795782be"
+    },
+    {
+      "file": "passage.json",
+      "sha256": "2690364875a5f3435e6867d8f30e63ac1f7d3dab1846a1bf4111700cbf660397"
+    },
+    {
+      "file": "diagnostics.csv",
+      "sha256": "9b131152328e985da5203ba1f1ddf99cda7823ef1c060d0b2627f49a8af187b2"
+    },
+    {
+      "file": "passage.csv",
+      "sha256": "2449909cc4417f37d3f15070eb3b2a2aa327ad22d2b074f32b848b26e089c857"
+    },
+    {
+      "file": "frame-000.npz",
+      "sha256": "514e75636904e414ebf278377f934d760ac97cfebbc79855f1f3c0fffe9f93b2"
+    },
+    {
+      "file": "frame-138.npz",
+      "sha256": "288ebd3b3603f9eefaf6913fb950bb963d077392bace564a8bb368f4c804df51"
+    },
+    {
+      "file": "frame-288.npz",
+      "sha256": "ed81eef0aeed16b63bedb6053605720a2f731796881274f9b20e97c54966421b"
+    },
+    {
+      "file": "frame-924.npz",
+      "sha256": "c328b71daa8a11b54fd98c4db73317d385228736bacdb0d21cf770cf42125404"
+    },
+    {
+      "file": "frame-1464.npz",
+      "sha256": "fc73dbab4df6c770e5830d07ce088e2fd19fef18620a148b270cddb93749d1a0"
+    },
+    {
+      "file": "frame-1800.npz",
+      "sha256": "b233530028c3ffc5e7b4e10ceefb7e1f45d3723820e92775cdefc5d6304a3a85"
+    }
+  ],
+  "style_source_sha256": "41173273190afd37f1d5a2d23f5836800dbb2097cba475eb3df8ec64bd1dd956",
+  "layout_warnings": [],
+  "figure_metadata": {
+    "title": "Two Plummer groups during the film",
+    "frames": [
+      0,
+      138,
+      288
+    ],
+    "times": [
+      0.0,
+      11.5,
+      24.0
+    ],
+    "dt": 0.020833333333333332,
+    "separation_a": [
+      10.530432089900186,
+      1.7895228261053617,
+      8.09133168455437
+    ],
+    "renderer_sha256": "2aec3cca3959747941ea15b880aab1053ff3ea6ab2dd0bfd9eb43b9b69bb0b66",
+    "visible_particles": [
+      16052,
+      16241,
+      15996
+    ],
+    "bins_per_side": 144,
+    "extent_a": [
+      -9,
+      9
+    ],
+    "maximum_count": 81.0,
+    "nested_panels": []
+  }
+}

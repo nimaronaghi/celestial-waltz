@@ -1,6 +1,6 @@
 # A close passage of two star clusters
 
-[Project overview](../../README.md) · [Full movie (MP4)](passage.mp4?raw=1) · [Frame measurements](separation.csv)
+[Project overview](../../README.md) · [Download full movie (MP4)](https://raw.githubusercontent.com/nimaronaghi/celestial-waltz/main/examples/cluster-passage/passage.mp4) · [Frame measurements](separation.csv)
 
 Follow the blue particles from the upper left to the upper right. The two
 clouds overlap in projection, then separate. A few blue particles travel
@@ -17,8 +17,10 @@ It includes every particle, even those outside the frame.
 At frame 138 (`t = 11.5`), the centers are 1.79 scale radii apart. This is
 the smallest separation in the [289 recorded samples](separation.csv).
 A closer passage could occur between samples. The movie follows one
-realization through `t = 24`. It leaves open whether the clusters will
-eventually merge.
+realization through `t = 24`. The [annotated movie](../../docs/encounter.md) shows the same 289 measurements
+alongside the motion. A [longer run](../../docs/encounter.md#beyond-the-film)
+follows three timesteps through time 150. The centers turn back, although
+the calculation cannot establish a permanent merger.
 
 ## From particles to pixels
 
@@ -53,9 +55,9 @@ use an NVIDIA GPU with a [compatible driver](../../docs/cuda.md#run-and-inspect)
 to reproduce the full run.
 
 ```bash
-python -m pip install -e ".[cuda,plot,recording]" scipy imageio-ffmpeg
-python examples/cluster-passage/simulate.py --backend cuda --count 8192 --output results/passage
-python examples/cluster-passage/render.py --input results/passage --output results/movie
+python -m pip install -e ".[cuda,film]"
+python examples/cluster-passage/simulate.py --backend cuda --count 8192 --output results/wide-passage
+python examples/cluster-passage/render.py --input results/wide-passage --output results/movie
 ```
 
 For a smaller CPU example, use the [NumPy reference](../../celestial_waltz/fields.py)
@@ -63,7 +65,7 @@ with 128 particles per cluster. This changes the initial draw and the
 trajectory.
 
 ```bash
-python -m pip install -e ".[study,plot,recording]" scipy imageio-ffmpeg
+python -m pip install -e ".[film]"
 python examples/cluster-passage/simulate.py --backend cpu --count 128 --output results/small-passage
 python examples/cluster-passage/render.py --input results/small-passage --output results/small-movie
 ```

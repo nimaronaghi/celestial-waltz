@@ -13,7 +13,7 @@ from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from benchmark import make_particles, relative_rms_force_error, run_benchmark, write_results
+from celestial_waltz.benchmark import make_particles, relative_rms_force_error, run_benchmark, write_results
 from nbody import BarnesHutSimulation
 
 
@@ -59,7 +59,7 @@ class TestBenchmark(unittest.TestCase):
             def step(self):
                 raise AssertionError("force-only benchmark must not integrate")
 
-        with patch("benchmark.BarnesHutSimulation", RecordingSimulation):
+        with patch("celestial_waltz.benchmark.BarnesHutSimulation", RecordingSimulation):
             result = run_benchmark([8], repeats=2, seed=19, theta=0)
         self.assertEqual(snapshots["direct"], snapshots["bh"])
         self.assertEqual(calls, ["direct", "bh", "direct", "bh", "bh", "direct"])

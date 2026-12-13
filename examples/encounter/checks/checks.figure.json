@@ -1,0 +1,48 @@
+{
+  "schema_version": 1,
+  "package_version": "0.3.0",
+  "python_version": "3.12.14",
+  "matplotlib_version": "3.11.2",
+  "style": "Celestial Waltz astronomy figures",
+  "font": "STIXGeneral",
+  "math_font": "STIX",
+  "base_font_pt": 8,
+  "axes_label_font_pt": 9,
+  "width_mm": 183.0,
+  "height_mm": 161.0,
+  "png_dpi": 600,
+  "formats": [
+    "pdf",
+    "svg",
+    "png"
+  ],
+  "caption": "All three FP64 runs have 12 samples per code time unit up to t = 150, with h = 0.02083333. Blue shading marks the movie through t = 24. Panel a shows full centroids and inner centers after iterative trimming to the central tenth. Curves use h/4 and the gray bands span all three steps, often within the line width. Panel b shows RMS offsets D between matched particles for successive FP64 step halvings and for plain and compensated FP32 forces relative to FP64 at fixed h. State updates use FP64. Panel c enlarges the final fifth, with staggered symbols every two time units. Panel d compares the log ratio of successive offsets with the second-order expectation. Once this ratio departs from two, the early convergence estimate cannot be extrapolated. Initial zero offsets and the undefined ratio are omitted.",
+  "sources": [
+    {
+      "file": "passage.json",
+      "sha256": "2690364875a5f3435e6867d8f30e63ac1f7d3dab1846a1bf4111700cbf660397"
+    },
+    {
+      "file": "passage.csv",
+      "sha256": "2449909cc4417f37d3f15070eb3b2a2aa327ad22d2b074f32b848b26e089c857"
+    },
+    {
+      "file": "trajectory-precision.json",
+      "sha256": "4d8d05117ed1f48feb911c218f75e2789ece305d5654507a860d92d276afaf61"
+    },
+    {
+      "file": "trajectory-precision.csv",
+      "sha256": "90e0ba99e8d8d0b14020b6e4fa30fbec19d0d86d798025c8156f017706eb8166"
+    },
+    {
+      "file": "convergence.csv",
+      "sha256": "6589760e81e34898d30ef9579ee1aec9ab5314448f7902bdfc2428116e313f88"
+    }
+  ],
+  "style_source_sha256": "41173273190afd37f1d5a2d23f5836800dbb2097cba475eb3df8ec64bd1dd956",
+  "layout_warnings": [],
+  "figure_metadata": {
+    "title": "A two-cloud passage and its numerical sensitivity",
+    "renderer_sha256": "c33e42f6b26d87480fa5b52e0c621577659b927fe89b4377e39e93973c10745a"
+  }
+}
