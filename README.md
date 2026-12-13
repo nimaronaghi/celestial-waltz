@@ -1,21 +1,104 @@
 # Celestial Waltz
 
-A Python N-body toolkit for exploring **numerical accuracy and computational
-cost in Newtonian gravity**. The CPU core uses only the standard library. It
-includes direct summation, a Barnes–Hut octree, leapfrog and RK4 integration,
-reproducible force benchmarks, and an analytic two-body validation experiment.
+[![Tests](https://github.com/nimaronaghi/celestial-waltz/actions/workflows/tests.yml/badge.svg?branch=main)](https://github.com/nimaronaghi/celestial-waltz/actions/workflows/tests.yml)
+[![Python 3.10+](https://img.shields.io/badge/Python-3.10%2B-21638b)](pyproject.toml)
+[![CUDA C++](https://img.shields.io/badge/CUDA-C%2B%2B-38744b)](celestial_waltz/gravity.cu)
+[![MIT license](https://img.shields.io/badge/license-MIT-526274)](LICENSE)
 
-![Analytic two-body validation](examples/validation/validation.png)
+**How accurately can a finite set of particles reproduce a smooth gravitational field?**
+Celestial Waltz is a Python and CUDA C++ toolkit for testing Newtonian gravity.
+It pairs analytic solutions and independent CPU calculations with measured GPU
+performance, from a two-body orbit to ensembles of 65,536 particles.
 
-**Figure 1. Circular-binary verification.** Leapfrog and RK4 compared with an
-analytic orbit: geometry, position residuals, timestep convergence, and energy
-conservation. The reference slopes are guides, not fitted results; exact zeros
-are omitted on logarithmic axes. See the [full caption](examples/validation/validation.caption.txt),
-[vector PDF](examples/validation/validation.pdf), and [experiment data](examples/validation/report.json).
-The [numerical methods notes](docs/numerical-methods.md) define the experiment,
-acceptance criteria, measured results, and limitations.
+[One-page overview (PDF)](docs/Celestial-Waltz.pdf) · [Research findings](docs/force-resolution.md) · [GPU engineering](docs/cuda.md) · [Literature review](docs/literature/README.md) · [Quick start](#quick-start)
 
-## Install
+![A Plummer particle cloud and the change in local squared acceleration error with stronger softening](examples/softening/profile.png)
+
+*Left, one simulated cloud. Right, the predicted change in mean squared acceleration
+error when the softening length rises from 0.05227 to 0.06133 scale radii.
+The improvement at the center and in the outskirts comes at a cost in between.*
+[Radial data](examples/softening/radial.csv) · [Figure code](celestial_waltz/profile.py)
+
+## Finding · The whole-sphere average hides the outskirts
+
+Gravitational softening limits how strongly a nearby particle influences the
+computed force. Too little leaves a noisy estimate. Too much distorts the
+underlying field. A single length chosen to minimize the average squared
+error can give little weight to the weak field in the outskirts.
+
+At **65,536 particles**, the outer fifth by mass contributed only **0.19%**
+of the globally minimized error. Allowing up to 5% more expected error
+across the sphere lets us choose a length that better protects each region.
+The calculation predicts **13.44% less outer mean squared error** at a
+**4.88% global cost**. A direct CUDA check on 512 independent clouds
+measured **13.32% less** and **4.77% more**, respectively.
+
+![Expected shell penalties and independent GPU estimates with paired uncertainty intervals](examples/softening/resolution.png)
+
+The full experiment covers five particle counts, 2,560 clouds and
+**102.98 billion** probe–source interactions. The 5% limit is an ensemble
+criterion. Individual clouds can exceed it. These results describe static
+force recovery in an idealized Plummer sphere. Long-term stability requires
+a separate dynamical test.
+
+[Derivation and uncertainty](docs/force-resolution.md) · [Quadrature code](celestial_waltz/softening.py) · [Raw measurements](examples/softening/clouds.csv) · [Prior work](docs/literature/softening.md)
+
+## GPU engineering · Accuracy at a measured cost
+
+The [CUDA kernel](celestial_waltz/gravity.cu) reuses shared-memory tiles of
+128 sources. Each thread accumulates one target's acceleration, avoiding
+an entire matrix of particle pairs. The [Python interface](celestial_waltz/fields.py)
+supports independent probes, particle targets, multiple softening lengths
+and batches of independent systems.
+
+| Question | Result on an RTX 5060 Laptop GPU |
+|---|---|
+| What does compensated summation buy? | At 32,768 particles, **54.9× lower relative error** than plain FP32 at **1.64×** the median kernel time. |
+| What fits in memory? | At that size the FP32 input and output arrays occupy **1.25 MiB**. A full displacement tensor alone would occupy **12 GiB**. |
+| Does double precision agree across devices? | At 4,096 particles, relative error was **1.84 × 10⁻¹⁵** against blocked NumPy FP64. Median time including transfers was **4.15 ms** versus **421.80 ms** for that CPU implementation. |
+
+![CUDA performance and all-target accuracy across four precision modes](examples/cuda/precision.png)
+
+Each point uses one matched snapshot. Timing bars show the interquartile
+range of nine repeats. Variability was largest at 32,768 particles.
+The benchmark times force evaluation only. The scientific ensemble used FP64.
+
+[Protocol and hardware](docs/cuda.md) · [Raw timings](examples/cuda/timings.csv) · [Accuracy](examples/cuda/accuracy.csv) · [GPU tests](tests/test_fields.py)
+
+## Quick start
+
+From a checkout, use Python 3.10+ in an activated virtual environment.
+The following commands run a small CPU study and redraw both published
+figures from the saved measurements. No graphics card is needed.
+
+```bash
+python -m pip install -e ".[study,plot]"
+celestial-waltz softening --quick --backend cpu --output results/smoke
+celestial-waltz study-figures --study examples/softening --cuda examples/cuda --output results/figures
+```
+
+For the full study on a compatible NVIDIA GPU, use a fresh environment
+and empty output directories.
+
+```bash
+python -m pip install -e ".[cuda,plot]"
+celestial-waltz softening --backend cuda --output results/ensemble
+celestial-waltz cuda-benchmark --output results/cuda
+celestial-waltz study-figures --study results/ensemble --cuda results/cuda
+```
+
+The [reproduction guide](docs/force-resolution.md#reproduce-or-extend-the-experiment)
+also covers theory-only runs. The original PyTorch backend remains available
+through the separate `gpu` extra.
+
+## Simulation toolkit
+
+The standard-library CPU core includes direct summation, a Barnes–Hut
+octree, leapfrog, symplectic Euler and RK4. The [physics verification
+report](docs/physics-verification.md) covers analytic orbits, force–potential
+consistency, conservation and initial-condition sampling.
+
+### Install the CPU core and optional plotting
 
 Python 3.10 or later is required. From this repository on Windows PowerShell:
 
@@ -38,7 +121,13 @@ CPU core; validation without `--plot` still writes all numerical results.
 After activating the environment, the commands below are available directly.
 They also work as `python -m celestial_waltz ...`.
 
-## Reproduce a scientific check
+### Verify a circular binary
+
+![Analytic two-body validation](examples/validation/validation.png)
+
+Leapfrog and RK4 are compared against an analytic orbit. Reference slopes
+are guides. Exact zeros are omitted on logarithmic axes.
+[Numerical methods](docs/numerical-methods.md) · [Caption](examples/validation/validation.caption.txt) · [Vector PDF](examples/validation/validation.pdf) · [Experiment data](examples/validation/report.json)
 
 ```bash
 celestial-waltz validate --output results/two-body --plot
@@ -58,7 +147,7 @@ new experiment and replace the checked-in measurements:
 celestial-waltz validate --output examples/validation --plot
 ```
 
-## Run a seeded simulation
+### Run a seeded simulation
 
 ```bash
 celestial-waltz simulate --particles 100 --steps 100 --seed 42 --mode bh --integrator leapfrog --output results/simulation.json
@@ -85,7 +174,7 @@ diagnostics = sim.run(1000, verbose=False)
 Supplied particles are copied so an experiment does not modify its input fixture.
 Legacy imports such as `from nbody import BarnesHutSimulation` continue to work.
 
-## Measure accuracy and runtime
+### Measure CPU accuracy and runtime
 
 ```bash
 celestial-waltz benchmark --counts 32 64 128 256 --repeats 5 --seed 42 --theta 0.5 --output results/benchmark --plot
@@ -101,7 +190,7 @@ summation; no speedup is assumed. `python benchmark.py` also works.
 
 ![CPU force-evaluation runtime and accuracy](examples/force-benchmark/benchmark.png)
 
-**Figure 2. CPU force-evaluation cost and accuracy.** Runtime markers show
+**CPU force-evaluation cost and accuracy.** Runtime markers show
 medians and bars span the 25th–75th percentiles of repeated timings. These bars
 describe execution variability. The second panel shows deterministic force
 error relative to direct summation. Direct summation is faster for these small
@@ -186,10 +275,14 @@ python -m unittest discover -s tests -v
 Tests cover analytic forces, conservation, timestep convergence, tree agreement,
 unequal-mass eccentric orbits, multiscale separations, Plummer distribution
 moments, collision centers, seeded runs, CLI output, and benchmarks.
+New tests cover exact force moments, quadrature refinement, shell budgets,
+paired resampling, published means, CUDA tile boundaries and cancellation.
 Figure tests check physical export sizes, median/IQR calculations, preservation
 of raw measurements, and plotting-state isolation. Tensor and figure tests skip
-when their optional dependencies are absent. GitHub Actions is configured for
-Windows/Linux on Python 3.10/3.12, with separate PyTorch CPU and figure-export jobs.
+when their optional dependencies are absent. GitHub Actions runs Windows/Linux
+on Python 3.10/3.12 with separate PyTorch CPU and scientific figure jobs.
+Actual CUDA tests require local NVIDIA hardware. Hosted CI checks the CPU
+reference, packaged CUDA source and replay of saved GPU measurements.
 
 See [CONTRIBUTING.md](CONTRIBUTING.md) and [CHANGELOG.md](CHANGELOG.md).
 This project uses the [MIT license](LICENSE).

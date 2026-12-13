@@ -30,8 +30,15 @@ jobs:
       - uses: actions/setup-python@v7
         with:
           python-version: '3.12'
-      - run: python -m pip install '.[plot]'
+      - run: python -m pip install '.[plot,study]'
       - run: python -m unittest discover -s tests -p test_plotting.py -v
+      - run: python -m unittest tests.test_fields tests.test_softening tests.test_study -v
+      - run: celestial-waltz softening --backend cpu --quick --output results/smoke
+      - run: celestial-waltz study-figures --study examples/softening --cuda examples/cuda --output results/figures
+      - run: python -m celestial_waltz.profile --output results/figures
+      - name: Confirm the wheel includes CUDA source
+        working-directory: ${{ runner.temp }}
+        run: python -c "import importlib.resources as r; assert r.files('celestial_waltz').joinpath('gravity.cu').is_file()"
       - run: celestial-waltz figures --validation examples/validation --benchmark examples/force-benchmark --output results/figures
       - uses: actions/upload-artifact@v7
         with:
