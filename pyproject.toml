@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "celestial-waltz"
-version = "0.2.0"
+version = "0.3.0"
 description = "Reproducible Newtonian N-body experiments with accuracy diagnostics"
 readme = "README.md"
 requires-python = ">=3.10"
@@ -16,6 +16,8 @@ dependencies = []
 plot = ["matplotlib>=3.7"]
 recording = ["Pillow>=10", "numpy>=1.24"]
 gpu = ["torch>=2.2"]
+study = ["numpy>=1.26"]
+cuda = ["numpy>=1.26", "cupy-cuda12x[ctk]>=14,<15"]
 
 [project.scripts]
 celestial-waltz = "celestial_waltz.cli:main"
@@ -26,3 +28,6 @@ Repository = "https://github.com/nimaronaghi/celestial-waltz"
 [tool.setuptools]
 packages = ["celestial_waltz"]
 py-modules = ["nbody", "recorder", "benchmark", "gpu_sim"]
+
+[tool.setuptools.package-data]
+celestial_waltz = ["gravity.cu"]

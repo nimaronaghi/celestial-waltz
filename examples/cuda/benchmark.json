@@ -1,0 +1,50 @@
+{
+  "package": "0.3.0",
+  "python": "3.12.14",
+  "platform": "Windows-11-10.0.26300-SP0",
+  "numpy": "2.5.5",
+  "source_sha256": {
+    "cuda_benchmark.py": "b0b014acad5334a325adf024c8713ebf4706c95938c0bd1429f95478889a160e",
+    "fields.py": "7f30fb01efec64f057c1b60cf8bc2e33c461adbbf625a5fb31f3b1c027c050a5",
+    "gravity.cu": "b4fffda4effe7da9aa7b5ba0ad61b9f8cfe703e604c1be865d0c3c4e1a5ab629",
+    "study.py": "22596c144ec478ae1e86c1bec0ade2687ff43c946837c8e9ec12c3c0172b152f"
+  },
+  "cupy": "14.2.0",
+  "gpu": "NVIDIA GeForce RTX 5060 Laptop GPU",
+  "compute_capability": "120",
+  "driver_api": 13040,
+  "runtime": 12090,
+  "counts": [
+    1024,
+    2048,
+    4096,
+    8192,
+    16384,
+    32768
+  ],
+  "seed": 42,
+  "repeats": 9,
+  "eps": 0.05,
+  "tile": 128,
+  "warmups": 2,
+  "cpu_limit": 4096,
+  "processor": "Intel64 Family 6 Model 183 Stepping 1, GenuineIntel",
+  "thread_env": {
+    "OPENBLAS_NUM_THREADS": "1",
+    "OMP_NUM_THREADS": null,
+    "MKL_NUM_THREADS": null
+  },
+  "fixture_sha256": {
+    "1024": "224dac275d7dcda4c6beabeb2fee3ebe4437006ded62f13ade2b164748115ffe",
+    "2048": "a36e2ea509c7cdabea7c2adbfaf871e67bd75c32db77d533edd6c5ae132fd1f3",
+    "4096": "904b039565b01581c589d36769fa2edf125fb2680a727974296fbde914625b0a",
+    "8192": "1fc49484ab7e9ee45590d740a90b9b74267941a2118130aa31051e9a56f79f48",
+    "16384": "c30642b3d4ddcceeb51a07c5df6a9fae66af7e4fbe985f765c4272feace1e94e",
+    "32768": "b375d2ab4698d6f87f04aa857d5ed9c8045fb9f219164bc91b2eca0b80342ddf"
+  },
+  "cpu_reference": "all targets at every N",
+  "data_sha256": {
+    "accuracy.csv": "f71c34f5aedd1c6543bd2d8aea292afa00c7b50af969adba7804b25dbcf43860",
+    "timings.csv": "245db0eb571982b617fedfe0ae094e0a3a830f4d0b7f8bb9c232080fef076fc9"
+  }
+}

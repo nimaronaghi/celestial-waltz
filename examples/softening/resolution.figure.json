@@ -1,0 +1,39 @@
+{
+  "schema_version": 1,
+  "package_version": "0.3.0",
+  "python_version": "3.12.14",
+  "matplotlib_version": "3.11.2",
+  "style": "celestial-waltz research house style",
+  "font": "STIXGeneral",
+  "math_font": "STIX",
+  "base_font_pt": 8,
+  "axes_label_font_pt": 9,
+  "width_mm": 183.0,
+  "height_mm": 86.0,
+  "png_dpi": 600,
+  "formats": [
+    "pdf",
+    "svg",
+    "png"
+  ],
+  "caption": "Plummer force recovery with a single softening length, G=M=a=1. The inner and outer shells each contain 20% of the smooth mass. Panel a shows the largest fractional excess of mean squared vector acceleration error (MSE) over each shell\u2019s own grid minimum. Minimax minimizes this excess. The budget limits the expected whole-sphere increase to 5%. Panels b and c compare that budget with the whole-sphere optimum. Lines are finite-N predictions. Points are ratios of ensemble means from 512 independent CUDA source clouds per N and 128 probes per shell per cloud. Bars show pointwise 95% paired bootstrap intervals. These static fields do not establish dynamical equilibrium.",
+  "sources": [
+    {
+      "file": "study.json",
+      "sha256": "58ea70e8817e027b30f4b4f78b9e3de6fe949043787affd5e9fa71ea3d7b96d7"
+    },
+    {
+      "file": "policies.csv",
+      "sha256": "1ba6dcf58c82bf7d030cdd7e2ed1e1e2765b12684e21b4a8111040a0641e6c49"
+    },
+    {
+      "file": "comparison.csv",
+      "sha256": "07410e29b28ec0774c3340aa5889f09a9185784fe62e8988640f8cf5c8e47b10"
+    }
+  ],
+  "style_source_sha256": "5b071019823e03a7ccfe2dde242a84fac19c71794c4beb8107c6282dea612d12",
+  "figure_metadata": {
+    "title": "Plummer force resolution",
+    "renderer_sha256": "730ed7662665f686f6196f4b6a1637a69ca97fcbdf18f6bef0155961bc3795c6"
+  }
+}

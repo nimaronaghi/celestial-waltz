@@ -1,0 +1,39 @@
+{
+  "schema_version": 1,
+  "package_version": "0.3.0",
+  "python_version": "3.12.14",
+  "matplotlib_version": "3.11.2",
+  "style": "celestial-waltz research house style",
+  "font": "STIXGeneral",
+  "math_font": "STIX",
+  "base_font_pt": 8,
+  "axes_label_font_pt": 9,
+  "width_mm": 183.0,
+  "height_mm": 85.0,
+  "png_dpi": 600,
+  "formats": [
+    "pdf",
+    "svg",
+    "png"
+  ],
+  "caption": "NVIDIA GeForce RTX 5060 Laptop GPU, direct Plummer sums at softening 0.05, G=M=a=1. Panel a counts N\u00b2 ordered interactions including the zero diagonal. Markers and bars show median and interquartile range across 9 resident CUDA event measurements. Compilation, validation, transfers and integration are excluded. Panel b compares all acceleration components with a blocked NumPy FP64 reference for one shared seeded realization per N. Lower is better. These are roundoff comparisons on discrete fields, separate from continuum sampling error.",
+  "sources": [
+    {
+      "file": "benchmark.json",
+      "sha256": "46f7ed3cf9a3844c7b89fb8dc8a08ce7c49eb1f23de98819219c6e409d71a742"
+    },
+    {
+      "file": "timings.csv",
+      "sha256": "245db0eb571982b617fedfe0ae094e0a3a830f4d0b7f8bb9c232080fef076fc9"
+    },
+    {
+      "file": "accuracy.csv",
+      "sha256": "f71c34f5aedd1c6543bd2d8aea292afa00c7b50af969adba7804b25dbcf43860"
+    }
+  ],
+  "style_source_sha256": "5b071019823e03a7ccfe2dde242a84fac19c71794c4beb8107c6282dea612d12",
+  "figure_metadata": {
+    "title": "CUDA throughput and precision",
+    "renderer_sha256": "730ed7662665f686f6196f4b6a1637a69ca97fcbdf18f6bef0155961bc3795c6"
+  }
+}
