@@ -10,7 +10,7 @@ Celestial Waltz is a Python and CUDA C++ toolkit for testing Newtonian gravity.
 It pairs analytic solutions and independent CPU calculations with measured GPU
 performance, from a two-body orbit to ensembles of 65,536 particles.
 
-[Research findings](docs/force-resolution.md) · [GPU engineering](docs/cuda.md) · [Literature review](docs/literature/README.md) · [Numerical methods](docs/numerical-methods.md) · [Quick start](#quick-start)
+[One-page overview (PDF)](docs/Celestial-Waltz.pdf) · [Research findings](docs/force-resolution.md) · [GPU engineering](docs/cuda.md) · [Literature review](docs/literature/README.md) · [Quick start](#quick-start)
 
 ![A Plummer particle cloud and the change in local squared acceleration error with stronger softening](examples/softening/profile.png)
 
@@ -127,7 +127,7 @@ They also work as `python -m celestial_waltz ...`.
 
 Leapfrog and RK4 are compared against an analytic orbit. Reference slopes
 are guides. Exact zeros are omitted on logarithmic axes.
-[Caption](examples/validation/validation.caption.txt) · [Vector PDF](examples/validation/validation.pdf) · [Experiment data](examples/validation/report.json)
+[Numerical methods](docs/numerical-methods.md) · [Caption](examples/validation/validation.caption.txt) · [Vector PDF](examples/validation/validation.pdf) · [Experiment data](examples/validation/report.json)
 
 ```bash
 celestial-waltz validate --output results/two-body --plot
