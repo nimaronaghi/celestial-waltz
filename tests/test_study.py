@@ -32,8 +32,31 @@ def read(path):
 
 
 class TestPublishedData(unittest.TestCase):
+    def test_replication_uses_same_theory_and_independent_draws(self):
+        directory = DATA / "replication"
+        original, repeat = (json.loads((p / "study.json").read_text(encoding="utf-8"))
+                            for p in (DATA, directory))
+        for key in ("counts", "nodes", "source_sha256", "principal_tail", "precision",
+                    "steps_per_octave", "realizations", "probes_per_shell", "bootstraps"):
+            self.assertEqual(original[key], repeat[key])
+        self.assertNotEqual(original["seed"], repeat["seed"])
+        for name in ("policies.csv", "moments.csv", "refinement.csv"):
+            self.assertEqual((DATA / name).read_bytes(), (directory / name).read_bytes())
+        self.assertNotEqual(original["data_sha256"]["clouds.csv"], repeat["data_sha256"]["clouds.csv"])
+        for base, expected in ((DATA, 12), (directory, 1)):
+            rows = [r for r in read(base / "comparison.csv") if r["policy"] != "global"]
+            self.assertEqual(len(rows), 100)
+            misses = [r for r in rows if not float(r["low95"]) <=
+                      float(r["predicted_change"]) <= float(r["high95"])]
+            self.assertEqual(len(misses), expected)
+            if base == directory:
+                self.assertEqual((misses[0]["n"], misses[0]["region"], misses[0]["policy"]),
+                                 ("4096", "middle", "outer"))
+
     def test_measurement_integrity_and_complete_gpu_repeats(self):
-        for subdir, manifest in (("softening", "study.json"), ("cuda", "benchmark.json")):
+        for subdir, manifest in (("softening", "study.json"),
+                                 ("softening/replication", "study.json"),
+                                 ("cuda", "benchmark.json")):
             base = ROOT / "examples" / subdir
             meta = json.loads((base / manifest).read_text(encoding="utf-8"))
             for name, digest in meta["data_sha256"].items():
@@ -48,6 +71,31 @@ class TestPublishedData(unittest.TestCase):
 
 @unittest.skipIf(np is None, "NumPy is optional")
 class TestStudy(unittest.TestCase):
+    def test_paired_budget_intervals_from_raw_clouds(self):
+        for directory, seed in ((DATA, 1729), (DATA / "replication", 1730)):
+            report = json.loads((directory / "study.json").read_text(encoding="utf-8"))
+            self.assertEqual(report["seed"], seed)
+            self.assertEqual(report["realizations"], 512)
+            self.assertEqual(report["bootstraps"], 4096)
+            raw = read(directory / "clouds.csv")
+            for row in read(directory / "comparison.csv"):
+                if row["policy"] != "budget5" or row["region"] not in ("outer", "global"):
+                    continue
+                def series(policy):
+                    rows = [r for r in raw if r["n"] == row["n"] and r["policy"] == policy]
+                    self.assertEqual([int(r["cloud"]) for r in rows], list(range(512)))
+                    values = np.array([[float(r[k]) for k in ("inner", "middle", "outer")]
+                                       for r in rows])
+                    return values[:, 2] if row["region"] == "outer" else values @ [.2, .6, .2]
+
+                base, alt = series("global"), series("budget5")
+                rng = np.random.default_rng([seed, int(row["n"]), 0xB007])
+                draws = rng.integers(512, size=(4096, 512))
+                differences = alt[draws].mean(axis=1) / base[draws].mean(axis=1) - 1
+                expected = [float(row["low95"]), float(row["high95"])]
+                np.testing.assert_allclose(np.percentile(differences, [2.5, 97.5]), expected,
+                                           rtol=0, atol=2e-14)
+
     def test_seed_and_enclosed_mass_strata(self):
         sources, probes = fixture(234, 256, 0, 17)
         for a, b in zip((sources, probes), fixture(234, 256, 0, 17)):
@@ -97,8 +145,12 @@ class TestStudy(unittest.TestCase):
                 _load(out, "study.json", ["policies.csv"])
 
     def test_reconstruct_each_published_mean_from_clouds(self):
-        raw = read(DATA / "clouds.csv")
-        for row in read(DATA / "comparison.csv"):
+        for directory in (DATA, DATA / "replication"):
+            self._check_means(directory)
+
+    def _check_means(self, directory):
+        raw = read(directory / "clouds.csv")
+        for row in read(directory / "comparison.csv"):
             group = [r for r in raw if r["n"] == row["n"] and r["policy"] == row["policy"]]
             self.assertEqual(len(group), 512)
             region = row["region"]

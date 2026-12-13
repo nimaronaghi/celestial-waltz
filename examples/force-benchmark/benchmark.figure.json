@@ -16,7 +16,7 @@
     "svg",
     "png"
   ],
-  "caption": "Direct summation and Barnes-Hut force evaluation on identical seeded, fixed-total-mass particle fixtures. (a) Median elapsed wall-clock time with error bars spanning the 25th to 75th percentiles (linearly interpolated sample quantiles). Intervals may be smaller than the markers. Timing spread describes execution variability. (b) Median normalized RMS acceleration error relative to direct summation, expressed as 100 times the RMS norm of the acceleration difference divided by the RMS norm of the direct acceleration. The direct reference is zero on the linear accuracy axis. Particle counts were 32, 64, 128, 256. Parameters were seed=42, theta=0.5, softening eps=0.05, G=1.0 and total mass=1.0. Each solver used 5 repeats per count after 1 untimed warmup. The fixture was a uniform cube [-1, 1]^3, zero velocity, equal particle masses. Timings cover CPU acceleration evaluation, including Barnes-Hut tree construction and excluding initialization, integration, error calculation, plotting and I/O. Connecting lines guide the eye.",
+  "caption": "Small-N CPU check. Direct summation had a lower median time at every tested count. These measurements do not locate a crossover. Both solvers receive the same seeded fixture at each count. (a) Median elapsed wall-clock time with error bars spanning the 25th to 75th percentiles (linearly interpolated sample quantiles). Intervals may be smaller than the markers. Timing spread describes execution variability. (b) Median Barnes-Hut RMS acceleration error relative to direct summation, expressed as 100 times the RMS norm of the acceleration difference divided by the RMS norm of the direct acceleration. Each point represents one fixture. Repeated timings reuse its positions. Particle counts were 32, 64, 128, 256. Parameters were seed=42, theta=0.5, softening eps=0.05, G=1.0 and total mass=1.0. Each solver used 5 repeats per count after 1 untimed warmup. The fixture was a uniform cube [-1, 1]^3, zero velocity, equal particle masses. Timings cover CPU acceleration evaluation, including Barnes-Hut tree construction and excluding initialization, integration, error calculation, plotting and I/O. Connecting lines in panel (a) guide the eye.",
   "sources": [
     {
       "file": "raw_timings.csv",
@@ -27,11 +27,11 @@
       "sha256": "4242f6c823b0f186bf11bb4ca2c85592b726e963ec123dbee6efff7bce42c8df"
     }
   ],
-  "style_source_sha256": "3d4515446280680969d21e30489b0b3b1ce6a7638490e068ee71e2fdaab84a65",
+  "style_source_sha256": "41173273190afd37f1d5a2d23f5836800dbb2097cba475eb3df8ec64bd1dd956",
   "layout_warnings": [],
   "figure_metadata": {
     "figure_type": "benchmark_runtime_and_accuracy",
-    "renderer_source_sha256": "9358be3cae9b94116554e4058348dc007388c559ee0364d0b4c3ed0a5e209284",
+    "renderer_source_sha256": "d0d306cfcccbb410277e04d0db37871a0f40c8ecfbb75476639f82128f5a5466",
     "runtime_statistic": "median with 25th--75th percentile interval",
     "quantile_method": "linear interpolation",
     "time_unit": "ms",

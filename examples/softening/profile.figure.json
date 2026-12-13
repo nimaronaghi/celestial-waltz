@@ -9,14 +9,14 @@
   "base_font_pt": 8,
   "axes_label_font_pt": 9,
   "width_mm": 183.0,
-  "height_mm": 88.0,
+  "height_mm": 86.0,
   "png_dpi": 600,
   "formats": [
     "pdf",
     "svg",
     "png"
   ],
-  "caption": "Plummer projection and local force error for N = 65,536. Panel a shows input cloud 0, seed 1729, with 62,422 particles inside the square. Color encodes counts in cells of side a/16 on a square-root scale. Panel b shows the fractional change in ensemble mean squared acceleration error at 3D radius r when replacing the global optimum (\u03b5/a = 0.05227) with the 5% budget setting (\u03b5/a = 0.06133). Negative values mean lower error. Vertical dotted lines mark the two mass-shell boundaries. These are predictions for independent probes, not fits to the projection.",
+  "caption": "Expected squared vector acceleration error in a Plummer sphere, N = 65,536. Global and 5% budget softenings are 0.05227a and 0.06133a. Panel a uses a logarithmic error scale and staggered symbols on a common radial grid. Panel b shows the local ratio of budget to global MSE minus one in percent. The central change is a variance reduction where the mean force vanishes. Dotted lines denote mass-shell boundaries. The display ends at 4a, leaving 8.69% of the sphere's mass outside the plot. The study includes this tail. Integrating absolute losses over the full mass distribution gives a 4.88% increase for the budget policy.",
   "sources": [
     {
       "file": "study.json",
@@ -31,10 +31,10 @@
       "sha256": "0ae1841072bcc181533125168a360c917d9afa3046e41286fba7d9c73f2c8a1b"
     }
   ],
-  "style_source_sha256": "3d4515446280680969d21e30489b0b3b1ce6a7638490e068ee71e2fdaab84a65",
+  "style_source_sha256": "41173273190afd37f1d5a2d23f5836800dbb2097cba475eb3df8ec64bd1dd956",
   "layout_warnings": [],
   "figure_metadata": {
     "title": "Plummer force error by radius",
-    "renderer_sha256": "a61dea49b0f28fee058e0ea307cf6faa8ddb6d943ec259232cf7124164c78861"
+    "renderer_sha256": "d2899f9fb69d40e8054c0e6e58cd89f292de8c27c8434475167ca1a0c10115fe"
   }
 }

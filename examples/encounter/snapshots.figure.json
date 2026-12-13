@@ -16,7 +16,7 @@
     "svg",
     "png"
   ],
-  "caption": "Projected positions of two interacting Plummer spheres with 16,384 equal-mass particles in total. Each panel uses the same fixed x-y window and square-root count scale. Cells have side a/8. The panels contain 16,052, 16,241 and 15,996 particles. Open circles and squares mark the projected centers of all members of the original groups, including particles outside the field. Panel b is the minimum sampled three-dimensional centroid distance during the movie. Times use the simulation's dimensionless units.",
+  "caption": "Two Plummer groups during the film. The panels show the initial state, the smallest sampled centroid separation within the movie and the final movie frame. The times t use dimensionless simulation units at the original timestep h = 0.0208333. The simulation follows 16,384 equal-mass particles. Each cell of side a/8 counts particles from both groups in projection. Both triptychs use the same x-y window and square-root color scale. The panels contain 16,052, 16,241 and 15,996 visible particles from left to right. Circles mark the projected centroid of original group A and squares that of B. Both centroids and their three-dimensional separation d use all original members, even those outside the window. The unit a is the Plummer scale radius.",
   "sources": [
     {
       "file": "run.json",
@@ -24,11 +24,15 @@
     },
     {
       "file": "passage.json",
-      "sha256": "c34dedd6cc9142c31cb9e6a4e062d562c0a2f580b4d1dba851a0948dd33d347c"
+      "sha256": "2690364875a5f3435e6867d8f30e63ac1f7d3dab1846a1bf4111700cbf660397"
     },
     {
       "file": "diagnostics.csv",
       "sha256": "9b131152328e985da5203ba1f1ddf99cda7823ef1c060d0b2627f49a8af187b2"
+    },
+    {
+      "file": "passage.csv",
+      "sha256": "2449909cc4417f37d3f15070eb3b2a2aa327ad22d2b074f32b848b26e089c857"
     },
     {
       "file": "frame-000.npz",
@@ -41,13 +45,41 @@
     {
       "file": "frame-288.npz",
       "sha256": "ed81eef0aeed16b63bedb6053605720a2f731796881274f9b20e97c54966421b"
+    },
+    {
+      "file": "frame-924.npz",
+      "sha256": "c328b71daa8a11b54fd98c4db73317d385228736bacdb0d21cf770cf42125404"
+    },
+    {
+      "file": "frame-1464.npz",
+      "sha256": "fc73dbab4df6c770e5830d07ce088e2fd19fef18620a148b270cddb93749d1a0"
+    },
+    {
+      "file": "frame-1800.npz",
+      "sha256": "b233530028c3ffc5e7b4e10ceefb7e1f45d3723820e92775cdefc5d6304a3a85"
     }
   ],
-  "style_source_sha256": "3d4515446280680969d21e30489b0b3b1ce6a7638490e068ee71e2fdaab84a65",
+  "style_source_sha256": "41173273190afd37f1d5a2d23f5836800dbb2097cba475eb3df8ec64bd1dd956",
   "layout_warnings": [],
   "figure_metadata": {
-    "title": "Two Plummer spheres in projection",
-    "renderer_sha256": "1a9fa52130f1d5cab6a23609411b678a544efc31e0b1fa5007e9ff7d4c9c3c10",
+    "title": "Two Plummer groups during the film",
+    "frames": [
+      0,
+      138,
+      288
+    ],
+    "times": [
+      0.0,
+      11.5,
+      24.0
+    ],
+    "dt": 0.020833333333333332,
+    "separation_a": [
+      10.530432089900186,
+      1.7895228261053617,
+      8.09133168455437
+    ],
+    "renderer_sha256": "308dcfadcc61167b97d6220f3de01257b859918b97b38a3ea746e18d0fc36757",
     "visible_particles": [
       16052,
       16241,
@@ -58,6 +90,6 @@
       -9,
       9
     ],
-    "maximum_count": 64.0
+    "maximum_count": 81.0
   }
 }

@@ -88,9 +88,12 @@ def generate_report(output, *, orbits=3, plot=False):
     trajectories = {}
     orders = {}
     checks = {}
+    resolutions = [64, 128, 256, 512, 1024]
+    # Keep the original 256-step conservation check when adding finer runs.
+    checked_resolutions = [n for n in resolutions if n >= 256]
     for integrator, minimum_order in (("leapfrog", 1.8), ("rk4", 3.6)):
         results = []
-        for steps in (64, 128, 256):
+        for steps in resolutions:
             summary, rows = orbit_experiment(integrator, steps, orbits)
             summaries.append(summary)
             results.append(summary)
@@ -101,9 +104,11 @@ def generate_report(output, *, orbits=3, plot=False):
                               for a, b in zip(errors, errors[1:])]
         checks[f"{integrator}_convergence"] = all(
             order is not None and order >= minimum_order for order in orders[integrator])
-        checks[f"{integrator}_energy"] = results[-1]["max_relative_energy_error"] < 1e-4
-        checks[f"{integrator}_momentum"] = results[-1]["max_momentum_error"] < 1e-12
-        checks[f"{integrator}_angular_momentum"] = results[-1]["max_angular_momentum_error"] < 1e-6
+        checked = [r for r in results if r["steps_per_orbit"] in checked_resolutions]
+        checks[f"{integrator}_energy"] = all(r["max_relative_energy_error"] < 1e-4 for r in checked)
+        checks[f"{integrator}_momentum"] = all(r["max_momentum_error"] < 1e-12 for r in checked)
+        checks[f"{integrator}_angular_momentum"] = all(
+            r["max_angular_momentum_error"] < 1e-6 for r in checked)
     _write_csv(output / "convergence.csv", summaries)
     report = {
         "package_version": __version__, "python": platform.python_version(),
@@ -111,12 +116,12 @@ def generate_report(output, *, orbits=3, plot=False):
         "platform": platform.platform(),
         "problem": {"G": 1.0, "total_mass": 1.0, "separation": 1.0,
                     "softening": 0.0, "period": 2 * math.pi, "orbits": orbits,
-                    "solver": "direct", "steps_per_orbit": [64, 128, 256]},
+                    "solver": "direct", "steps_per_orbit": resolutions},
         "acceptance_criteria": {"minimum_order": {"leapfrog": 1.8, "rk4": 3.6},
                                 "max_relative_energy_error": 1e-4,
                                 "max_momentum_error": 1e-12,
                                 "max_angular_momentum_error": 1e-6,
-                                "invariants_evaluated_at_steps_per_orbit": 256},
+                                "invariants_evaluated_at_steps_per_orbit": checked_resolutions},
         "observed_orders": orders, "checks": checks,
         "passed": all(checks.values()), "experiments": summaries,
     }
@@ -151,6 +156,17 @@ def plot_report(output, summaries, trajectories, report=None, *, data_sources=No
                         ("report.json", "convergence.csv", "leapfrog_trajectory.csv", "rk4_trajectory.csv")
                         if (output / name).is_file()]
 
+    # The report lists refinements from coarse to fine. The plot runs in the
+    # other direction because the abscissa is the timestep, not its reciprocal.
+    observed = report.get("observed_orders", {})
+    counts = problem.get("steps_per_orbit", [])
+    order_text = ""
+    if observed and len(counts) > 1:
+        def orders(name):
+            return ", ".join("undefined" if p is None else f"{p:.4f}" for p in observed[name])
+        steps_text = ", ".join(map(str, counts))
+        order_text = (f"For successive refinements ({steps_text} steps per period), observed "
+                      f"orders are {orders('leapfrog')} for leapfrog and {orders('rk4')} for RK4. ")
     caption = (
         f"Circular-binary verification of the direct Newtonian solver. "
         f"Two equal masses have total mass M={problem.get('total_mass', 1):g}, "
@@ -160,9 +176,9 @@ def plot_report(output, summaries, trajectories, report=None, *, data_sources=No
         f"positions in the last period, computed at {steps_per_orbit} steps per period. "
         f"(b) Position residual norm, normalized by d0, across {orbits:g} periods "
         f"at the same resolution. (c) Final position residual after {orbits:g} periods "
-        f"versus normalized timestep h=Delta t/P. Reference slopes h^2 and h^4 "
-        f"are normalized to 0.4 times the finest measured error for the corresponding "
-        f"method. The slopes illustrate the expected convergence orders. "
+        f"versus normalized timestep h=Delta t/P. {order_text}"
+        f"The h^2 and h^4 guides show asymptotic orders, each scaled to 0.4 times the "
+        f"corresponding finest measured error. Finite-step estimates can exceed these orders. "
         f"(d) Absolute relative energy error at {steps_per_orbit} steps per period. "
         f"Logarithmic axes omit exact zeros and retain all positive measurements. "
         f"These deterministic numerical errors apply to this smooth two-body problem."
@@ -230,7 +246,7 @@ def plot_report(output, summaries, trajectories, report=None, *, data_sources=No
             energy.set(xlabel=r"Time, $t/P$", ylabel=r"$|E(t)-E_0|/|E_0|$")
             for axis in (residual, energy):
                 axis.set_xlim(-0.025 * orbits, 1.025 * orbits)
-                axis.margins(y=0.07)
+                axis.margins(y=0.055 if axis is residual else 0.07)
                 axis.yaxis.set_major_locator(LogLocator(numticks=7))
                 axis.xaxis.set_major_locator(MaxNLocator(nbins=7, steps=(1, 2, 2.5, 5, 10)))
                 axis.xaxis.set_minor_locator(AutoMinorLocator(2))
@@ -259,6 +275,7 @@ def plot_report(output, summaries, trajectories, report=None, *, data_sources=No
                     "solver_package_version": report.get("package_version"),
                     "normalized_time": "t/P", "normalized_length": "r/d0",
                     "log_zero_policy": "Nonpositive/undefined values omitted; no positive-value floor",
+                    "observed_orders": observed,
                     "convergence_reference_orders": [2, 4], "reference_guides_are_fits": False,
                     "problem": problem,
                 },

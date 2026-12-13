@@ -6,8 +6,9 @@
 [![MIT license](https://img.shields.io/badge/license-MIT-526274)](LICENSE)
 
 **A gravitational N-body simulator built with Python and CUDA C++.**
-Follow two clusters through a close passage, then check how much their
-motion changes when you adjust the timestep or the GPU arithmetic.
+Watch two clusters pass through each other, then measure how much the timestep
+and the GPU's arithmetic change the result. The project pairs a Python reference
+solver with custom CUDA kernels, reproducible experiments and automated tests.
 
 [One-page overview (PDF)](docs/Celestial-Waltz.pdf) · [Simulation walkthrough](docs/encounter.md) · [Scientific figures](docs/figure-guide.md) · [Research](docs/force-resolution.md) · [GPU benchmarks](docs/cuda.md) · [Quick start](#quick-start)
 
@@ -31,9 +32,10 @@ radii at every frame.
 **What happens after the movie?** The groups turn back. At time 122, their
 inner regions pass within one scale radius of each other again, while the
 centers of all the original particles are still about eight radii apart.
-The distant particles change what “separation” means.
+Distant particles pull the averages away from the dense centers. All three
+timesteps show that contrast, though individual particle paths diverge.
 
-[Follow the encounter to time 150](docs/encounter.md#beyond-the-film) · [Three snapshots (PDF)](examples/encounter/snapshots.pdf) · [Particle data](examples/encounter/checks/)
+[Follow the encounter to time 150](docs/encounter.md#beyond-the-film) · [During the movie (PDF)](examples/encounter/snapshots.pdf) · [After the movie (PDF)](examples/encounter/return.pdf) · [Particle data](examples/encounter/checks/)
 
 | Implementation | How it is checked |
 |---|---|
@@ -48,9 +50,9 @@ The distant particles change what “separation” means.
 16,384-particle encounter vary only how the GPU computes forces.
 Compensated summation brought the final particle positions **6.36×
 closer** to the double-precision replay than ordinary single precision did,
-measured by root mean square distance. In this run, halving the timestep
-changed positions about 102 times more than switching from double to
-ordinary single precision for forces.
+measured by root mean square distance. At the last frame, halving the timestep
+from 1/48 to 1/96 changed positions about **102 times more** than switching
+from double to ordinary single precision for forces.
 
 [Trajectory comparison](docs/encounter.md#how-much-does-gpu-precision-matter) · [All four replays](examples/encounter/checks/trajectory-precision.csv)
 
@@ -82,21 +84,24 @@ noise but distorts the average field. A separate **static** experiment
 asks how to pick a single softening length for a smooth Plummer sphere
 when accuracy in the outskirts matters.
 
-![Simulated Plummer cloud and predicted local error change as softening increases](examples/softening/profile.png)
+![Absolute and percentage changes in predicted force error by distance from the center](examples/softening/profile.png)
 
 At 65,536 particles, the outer fifth by mass contributed only 0.19% of the
 minimum whole-sphere error. Allowing up to 5% more **expected** mean squared
 acceleration error across the sphere improved the outskirts. The effect
-varies with radius, as the curve above shows.
+varies with radius. Averaged over equal amounts of mass, the absolute
+increase in the inner fifth is about 130 times the decrease in the outer fifth.
 
-| Change from the whole-sphere optimum | Predicted | Measured on 512 clouds |
-|---|---:|---:|
-| Outer-fifth mean squared error | −13.44% | −13.32% |
-| Whole-sphere mean squared error | +4.88% | +4.77% |
+| Change at 65,536 particles | Prediction | First 512 clouds | New 512 clouds |
+|---|---:|---:|---:|
+| Outer-fifth mean squared error | −13.44% | −13.32% | −13.49% |
+| Whole-sphere mean squared error | +4.88% | +4.77% | +5.13% |
 
-The full calculation spans 2,560 independent clouds and 17.16 billion
-probe–source pairs evaluated at six softening lengths. Individual realizations can exceed the 5%
-budget. The experiment concerns field recovery at one instant.
+Each run spans five particle counts, 2,560 clouds and 17.16 billion
+probe–source pairs evaluated at six softening lengths. The [independent
+draw](docs/force-resolution.md#does-the-result-survive-a-new-draw)
+shows how even a 512-cloud sample can exceed the 5% budget. Both runs
+measure field recovery at one instant.
 
 [Derivation and uncertainty](docs/force-resolution.md) · [Raw measurements](examples/softening/clouds.csv) · [Three-part literature review](docs/literature/README.md)
 

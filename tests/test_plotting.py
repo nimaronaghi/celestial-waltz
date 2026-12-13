@@ -139,6 +139,17 @@ class TestScientificFigures(unittest.TestCase):
             for destination, stem in ((validation, "validation"), (benchmark, "benchmark")):
                 for suffix in ("pdf", "svg", "png", "caption.txt", "figure.json"):
                     self.assertTrue((destination / f"{stem}.{suffix}").is_file())
+                record = json.loads((destination / f"{stem}.figure.json").read_text(encoding="utf-8"))
+                self.assertEqual(record["layout_warnings"], [])
+            report = json.loads((validation / "report.json").read_text(encoding="utf-8"))
+            caption = (validation / "validation.caption.txt").read_text(encoding="utf-8")
+            for orders in report["observed_orders"].values():
+                for value in orders:
+                    self.assertIn(f"{value:.4f}", caption)
+            self.assertIn("asymptotic", caption)
+            benchmark_caption = (benchmark / "benchmark.caption.txt").read_text(encoding="utf-8")
+            self.assertIn("Small-N CPU check", benchmark_caption)
+            self.assertIn("lower median time at every tested count", benchmark_caption)
         self.assertEqual(dict(mpl.rcParams), before_style)
         self.assertEqual(plt.get_fignums(), before_figures)
 
@@ -164,6 +175,7 @@ class TestScientificFigures(unittest.TestCase):
             captured["runtime_medians"] = [container.lines[0].get_ydata().tolist()
                                            for container in runtime.containers]
             captured["errors"] = [line.get_ydata().tolist() for line in accuracy.lines]
+            captured["error_styles"] = [line.get_linestyle() for line in accuracy.lines]
             captured["accuracy_scale"] = accuracy.get_yscale()
             captured.update(kwargs)
             return {}
@@ -172,15 +184,24 @@ class TestScientificFigures(unittest.TestCase):
             with patch("celestial_waltz.plotting.export_figure", side_effect=inspect_figure):
                 plot_benchmark(result, directory)
             self.assertEqual(captured["runtime_medians"], [[2000], [4000]])
-            self.assertEqual(captured["errors"][0], [0.0])
-            self.assertTrue(math.isnan(captured["errors"][1][0]))
+            self.assertEqual(captured["error_styles"], ["None"])
+            self.assertTrue(math.isnan(captured["errors"][0][0]))
             self.assertEqual(captured["accuracy_scale"], "linear")
             rows = captured["metadata"]["plotted_values"]
+            self.assertEqual(rows[0]["mode"], "direct")
+            self.assertEqual(rows[0]["median_error_percent"], 0.0)
             self.assertEqual([(r["q25_milliseconds"], r["q75_milliseconds"]) for r in rows],
                              [(1500, 51000), (3000, 102000)])
             self.assertIsNone(rows[1]["median_error_percent"])
             self.assertIn("3 undefined", captured["caption"])
             self.assertIn("25th to 75th", captured["caption"])
+            for row in samples:
+                if row["mode"] == "bh":
+                    row["relative_rms_force_error"] = 0.0075
+            with patch("celestial_waltz.plotting.export_figure", side_effect=inspect_figure):
+                plot_benchmark(result, directory)
+            self.assertEqual(captured["errors"], [[0.75]])
+            self.assertEqual(captured["error_styles"], ["None"])
             with patch("celestial_waltz.plotting.export_figure", side_effect=OSError("simulated export failure")):
                 with self.assertRaisesRegex(OSError, "simulated export failure"):
                     plot_benchmark(result, directory)

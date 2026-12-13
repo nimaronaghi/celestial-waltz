@@ -8,7 +8,7 @@ These times are medians from one laptop and one fixture per size. **The largest 
 
 ![Throughput and accuracy of four CUDA accumulation modes](../examples/cuda/precision.png)
 
-Panel (a) reports resident throughput. Panel (b) compares each field against the CPU calculation. Panel (c) shows the order of the 36 kernel measurements on the largest fixture, indexed from zero. A value of two means that mode took twice as long as its first measured call. Panel (d) separates the two lower-error FP32 alternatives by plotting the ratio of ordinary FP32 error to each alternative's error.
+Panel (a) reports resident throughput. The four unconnected points at 32,768 retain every repeat in their summaries. The timings changed abruptly during that fixture, so a line to those points would be misleading. Panel (b) compares each field against the CPU calculation. Panel (c) shows the order of the 36 kernel measurements on the largest fixture, indexed from zero. A value of two means that mode took twice as long as its first measured call. Panel (d) separates the two lower-error FP32 alternatives by plotting the ratio of ordinary FP32 error to each alternative's error.
 
 [Caption](../examples/cuda/precision.caption.txt) · [Vector PDF](../examples/cuda/precision.pdf) · [Timings](../examples/cuda/timings.csv) · [All-target accuracy](../examples/cuda/accuracy.csv) · [Environment and hashes](../examples/cuda/benchmark.json)
 

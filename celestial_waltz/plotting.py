@@ -86,7 +86,7 @@ def count_scale(maximum):
     from matplotlib.colors import LinearSegmentedColormap, PowerNorm
 
     cmap = LinearSegmentedColormap.from_list("projected", [
-        (0, "white"), (.10, "#c5dfef"), (.33, "#69add1"), (.65, BLUE), (1, "#0c1d37")])
+        (0, "white"), (.08, "#83acc5"), (.33, "#488cb5"), (.65, "#005d94"), (1, "#0c1d37")])
     return dict(cmap=cmap, norm=PowerNorm(.5, vmin=0, vmax=max(1, math.ceil(math.sqrt(maximum)))**2))
 
 
@@ -102,12 +102,13 @@ def positive_or_nan(values):
             else float("nan") for value in values]
 
 
-def export_figure(fig, output_stem, *, caption, data_sources=(), metadata=None):
+def export_figure(fig, output_stem, *, caption, data_sources=(), metadata=None, source_base=None):
     """Write fixed-size PDF/SVG, 600 dpi PNG, caption and provenance manifest.
 
     Source measurements are read only. Figure dimensions are deliberately not
     changed by bbox_inches='tight'. PDF embeds TrueType fonts; SVG keeps text
     editable and therefore requires the recorded fonts in a downstream editor.
+    Set source_base for nested datasets with the same filenames in each run.
     """
     import matplotlib
 
@@ -117,7 +118,7 @@ def export_figure(fig, output_stem, *, caption, data_sources=(), metadata=None):
     for item in data_sources:
         path = Path(item)
         source_records.append({
-            "file": path.name,
+            "file": path.name if source_base is None else path.relative_to(source_base).as_posix(),
             "sha256": hashlib.sha256(path.read_bytes()).hexdigest(),
         })
     paths = {suffix: Path(str(stem) + "." + suffix) for suffix in

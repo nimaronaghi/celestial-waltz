@@ -1,0 +1,38 @@
+{
+  "schema_version": 1,
+  "package_version": "0.3.0",
+  "python_version": "3.12.14",
+  "matplotlib_version": "3.11.2",
+  "style": "Celestial Waltz astronomy figures",
+  "font": "STIXGeneral",
+  "math_font": "STIX",
+  "base_font_pt": 8,
+  "axes_label_font_pt": 9,
+  "width_mm": 183.0,
+  "height_mm": 88.0,
+  "png_dpi": 600,
+  "formats": [
+    "pdf",
+    "svg",
+    "png"
+  ],
+  "caption": "Each row uses one pair of Plummer clouds with 1,024 particles each. The second seed is one greater than the first. Points joined by a line share the initial sample. Distances are in Plummer scale radii a. Panel a uses the minimum 3D separation of the original groups\u2019 centroids at 289 times from 0 to 24 spaced by 1/12, with integration step 1/48. Raising softening from 0.08a to 0.12a changed the minimum by a median of +0.0150a across pairs. Panel b compares the median 3D distance of group A particles from their own centroid at t = 24 for softening 0.08a. The median paired change with a companion relative to isolation was +58.9% (range +40.8% to +62.7%). This radius includes debris. These descriptive comparisons cannot quantify uncertainty in the movie with 8,192 particles per cloud.",
+  "sources": [
+    {
+      "file": "sensitivity.json",
+      "sha256": "c1b6e82c12971e7c464daf587cafa0d6c4d217aed574c4e0331a5615b027e97b"
+    },
+    {
+      "file": "sensitivity.csv",
+      "sha256": "a27abccf84c7718adab924a111abae16199d5ba23212102f98b06dbfb9b14d2c"
+    }
+  ],
+  "style_source_sha256": "41173273190afd37f1d5a2d23f5836800dbb2097cba475eb3df8ec64bd1dd956",
+  "layout_warnings": [],
+  "figure_metadata": {
+    "title": "Paired comparisons of eight Plummer encounters",
+    "renderer_sha256": "e6a3828d975fa452d0157c07e9352e17a259379dea24bda173554f7f32326713",
+    "median_separation_change": 0.01499406608401066,
+    "median_radius_change_percent": 58.872446397633205
+  }
+}

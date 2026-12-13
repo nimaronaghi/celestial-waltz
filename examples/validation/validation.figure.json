@@ -16,35 +16,49 @@
     "svg",
     "png"
   ],
-  "caption": "Circular-binary verification of the direct Newtonian solver. Two equal masses have total mass M=1, initial separation d0=1, G=1, and softening epsilon=0, in code units. (a) The first particle's analytic orbit with staggered markers for numerical positions in the last period, computed at 256 steps per period. (b) Position residual norm, normalized by d0, across 3 periods at the same resolution. (c) Final position residual after 3 periods versus normalized timestep h=Delta t/P. Reference slopes h^2 and h^4 are normalized to 0.4 times the finest measured error for the corresponding method. The slopes illustrate the expected convergence orders. (d) Absolute relative energy error at 256 steps per period. Logarithmic axes omit exact zeros and retain all positive measurements. These deterministic numerical errors apply to this smooth two-body problem.",
+  "caption": "Circular-binary verification of the direct Newtonian solver. Two equal masses have total mass M=1, initial separation d0=1, G=1, and softening epsilon=0, in code units. (a) The first particle's analytic orbit with staggered markers for numerical positions in the last period, computed at 1024 steps per period. (b) Position residual norm, normalized by d0, across 3 periods at the same resolution. (c) Final position residual after 3 periods versus normalized timestep h=Delta t/P. For successive refinements (64, 128, 256, 512, 1024 steps per period), observed orders are 1.9959, 1.9990, 1.9998, 1.9999 for leapfrog and 4.5424, 4.3738, 4.2310, 4.1309 for RK4. The h^2 and h^4 guides show asymptotic orders, each scaled to 0.4 times the corresponding finest measured error. Finite-step estimates can exceed these orders. (d) Absolute relative energy error at 1024 steps per period. Logarithmic axes omit exact zeros and retain all positive measurements. These deterministic numerical errors apply to this smooth two-body problem.",
   "sources": [
     {
       "file": "report.json",
-      "sha256": "be548fd8a63c474e2d038e01e80934cf420c018b18f022b5d17db27c26c3b55e"
+      "sha256": "d6f56fc6a3ce29efd24d74e8607465a1318570cefd653fd210710434d527d50c"
     },
     {
       "file": "convergence.csv",
-      "sha256": "3d936d003c8c466c6dadc7d994dd1cc3fc03f3977c74cfe5612391147affff19"
+      "sha256": "3064fe3d358ff1b4183573858a2bbb53f4174c7b5b6c232ff6cbfd45ed20ffad"
     },
     {
       "file": "leapfrog_trajectory.csv",
-      "sha256": "20f843740f900f7060c977bd0c99d64c3c356b2e2eb5dff2b6fa902e567b1f51"
+      "sha256": "28bbdeb995d3dfca82bcffbae40f57616416b402bf752e25315957227633a40c"
     },
     {
       "file": "rk4_trajectory.csv",
-      "sha256": "8a0d485a09ae9c43d213e50e05bc3e562379427f454719106ea499583c6673e2"
+      "sha256": "42dc2492a7e277d89593b8e3926c959c5b8203d84bb9655dd17eee138b7d0302"
     }
   ],
-  "style_source_sha256": "3d4515446280680969d21e30489b0b3b1ce6a7638490e068ee71e2fdaab84a65",
+  "style_source_sha256": "41173273190afd37f1d5a2d23f5836800dbb2097cba475eb3df8ec64bd1dd956",
   "layout_warnings": [],
   "figure_metadata": {
     "title": "Circular-binary numerical verification",
-    "renderer_source_sha256": "ed2efab8a9145c92022cada24770c15e58dc65918f7811aeff50bf88cc23f896",
+    "renderer_source_sha256": "d7911aa881d2f89bca8f17e65e4ae06c0d9e836c6dc987576f9291f0ab548ffd",
     "solver_source_sha256": "f1d81f45825781f7041e11e4fcb4daad6fdaa460957483372b601c37059f8a13",
-    "solver_package_version": "0.2.0",
+    "solver_package_version": "0.3.0",
     "normalized_time": "t/P",
     "normalized_length": "r/d0",
     "log_zero_policy": "Nonpositive/undefined values omitted; no positive-value floor",
+    "observed_orders": {
+      "leapfrog": [
+        1.9959106107427775,
+        1.9989988749002217,
+        1.9997510543782933,
+        1.9999378481442607
+      ],
+      "rk4": [
+        4.542442325098325,
+        4.3738492504635,
+        4.2310479657488544,
+        4.130863007487751
+      ]
+    },
     "convergence_reference_orders": [
       2,
       4
@@ -61,7 +75,9 @@
       "steps_per_orbit": [
         64,
         128,
-        256
+        256,
+        512,
+        1024
       ]
     }
   }

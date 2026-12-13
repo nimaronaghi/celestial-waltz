@@ -34,17 +34,55 @@ def _canvas(height):
     return fig
 
 
-def _export(fig, stem, sources, title, caption):
-    return export_figure(fig, stem, caption=caption, data_sources=sources, metadata={
-        "title": title, "renderer_sha256": digest(Path(__file__))})
+def _export(fig, stem, sources, title, caption, *, source_base=None):
+    metadata = {"title": title, "renderer_sha256": digest(Path(__file__))}
+    return export_figure(fig, stem, caption=caption, data_sources=sources, source_base=source_base,
+                         metadata=metadata)
+
+
+def _study_runs(directory):
+    """Only combine independent samples of the same numerical experiment."""
+    tables = ["policies.csv", "comparison.csv"]
+    meta, (policies, comparison), sources = _load(directory, "study.json", tables)
+    runs = [(meta, comparison)]
+    replica = directory / "replication"
+    if replica.exists():
+        other, (other_policies, measurements), extra = _load(replica, "study.json", tables)
+        if other["seed"] == meta["seed"]:
+            raise ValueError("replication requires a different seed")
+        for key in ("counts", "nodes", "steps_per_octave", "tails", "principal_tail", "quick",
+                    "realizations", "probes_per_shell", "bootstraps", "backend", "precision",
+                    "ordered_interactions", "source_sha256"):
+            if other[key] != meta[key]:
+                raise ValueError(f"replication configuration mismatch for {key}")
+        if policies != other_policies:
+            raise ValueError("replication must use identical softening policies")
+        runs.append((other, measurements))
+        sources.extend(extra)
+    return policies, runs, sources
+
+
+def _budget_values(comparison, region, counts):
+    """Keep the estimates and paired interval endpoints in the same units and order."""
+    rows = [r for r in comparison if r["region"] == region and r["policy"] == "budget5"]
+    if [int(row["n"]) for row in rows] != counts:
+        raise ValueError(f"unmatched particle counts in {region} comparisons")
+    fields = ("predicted_change", "sampled_change", "low95", "high95")
+    return 100 * np.array([[float(row[key]) for row in rows] for key in fields])
 
 
 def plot_study(directory, output):
     from matplotlib.ticker import MaxNLocator
 
-    meta, (policies, comparison), sources = _load(
-        directory, "study.json", ["policies.csv", "comparison.csv"])
+    policies, runs, sources = _study_runs(directory)
+    meta = runs[0][0]
     counts, tail = meta["counts"], meta["principal_tail"]
+    replicated = len(runs) == 2
+    symbols = [(ORANGE, "o", "First run" if replicated else f"{meta['backend'].upper()} sample"),
+               (TEAL, "^", "Replication")]
+    samples = (f"Circles show the first run (seed {meta['seed']}) and triangles the replication "
+               f"(seed {runs[1][0]['seed']}). " if replicated else
+               f"Circles show the sample (seed {meta['seed']}). ")
     with publication_style():
         fig = _canvas(103)
         spec = fig.add_gridspec(2, 2, left=.085, bottom=.235, right=.973, top=.902,
@@ -69,20 +107,40 @@ def plot_study(directory, output):
         ax.legend(loc="upper center", bbox_to_anchor=(.5, -.175), ncol=3,
                   columnspacing=1., handlelength=1.9, handletextpad=.45)
 
+        interval_notes = []
+        x = np.arange(len(counts))
+        offsets = .18 * (np.arange(len(runs) + 1) - len(runs) / 2)
         for k, region in enumerate(("outer", "global")):
             ax = fig.add_subplot(spec[k, 1])
             style_axes(ax)
-            rows = [r for r in comparison if r["region"] == region and r["policy"] == "budget5"]
-            fit, obs, low, high = (100 * np.array([float(r[key]) for r in rows])
-                                   for key in ("predicted_change", "sampled_change", "low95", "high95"))
-            x = np.arange(len(counts))
-            # Offset the paired estimates within each count category.
-            ax.plot(x - .09, fit, color=INK, marker="D", ms=3.0, label="Prediction")
-            ax.vlines(x + .09, low, high, color=ORANGE, lw=1.05)
-            for v in (low, high):
-                ax.plot(x + .09, v, linestyle="none", marker="_", ms=5, color=ORANGE)
-            ax.plot(x + .09, obs, marker="o", ms=3.8, mfc="white", mec=ORANGE, mew=1.1,
-                    linestyle="none", label=f"{meta['backend'].upper()} sample")
+            for j, (_, comparison) in enumerate(runs):
+                estimate, obs, low, high = _budget_values(comparison, region, counts)
+                if j == 0:
+                    fit = estimate
+                    ax.plot(x + offsets[0], fit, color=INK, marker="D", ms=3.1, ls="none",
+                            label="Prediction")
+                elif not np.array_equal(fit, estimate):
+                    raise ValueError("replication predictions disagree")
+                color, marker, label = symbols[j]
+                positions = x + offsets[j + 1]
+                ax.vlines(positions, low, high, color=color, lw=1.0)
+                for v in (low, high):
+                    ax.plot(positions, v, ls="none", marker="_", ms=4.5, color=color)
+                ax.plot(positions, obs, marker=marker, ms=4, mfc="white", mec=color, mew=1.,
+                        ls="none", label=label)
+                for n, value, lower, upper in zip(counts, fit, low, high):
+                    if not lower <= value <= upper:
+                        gap = max(lower - value, value - upper)
+                        side = "below" if value < lower else "above"
+                        name = "whole-sphere" if k else "outer-shell"
+                        which = ("replication " if j else "first-run ") if replicated else ""
+                        interval_notes.append(
+                            f"At N = {n:,} the {name} prediction lies {gap:.2g} "
+                            f"percentage points {side} the {which}interval. ")
+                if j == 1 and region == "global":
+                    interval_notes.append(
+                        f"At N = {counts[-1]:,} the replicated whole-sphere estimate is "
+                        f"{obs[-1]:+.2f}% against a prediction of {fit[-1]:+.2f}%. ")
             label_panel(ax, "bc"[k], "5% budget, " + ("outer shell" if k == 0 else "whole sphere"))
             ax.set_ylabel("MSE change (%)")
             ax.set_xlim(-.38, len(counts) - .62)
@@ -91,24 +149,44 @@ def plot_study(directory, output):
             ax.set_xticks(x, [f"{n:,}" for n in counts] if k else [])
             if k:
                 ax.set_xlabel("Source particles, $N$")
-                ax.legend(loc="upper center", ncol=2, bbox_to_anchor=(.5, -.43),
-                          columnspacing=1.2, handlelength=1.9, handletextpad=.45)
+                ax.legend(loc="upper center", ncol=1 + len(runs), bbox_to_anchor=(.5, -.43),
+                          columnspacing=1.2, handlelength=1.1, handletextpad=.45)
         caption = (
             f"Plummer force recovery with a single softening length, G=M=a=1. "
             f"The inner and outer shells each contain {100*tail:g}% of the smooth mass. "
             "Panel a shows the largest fractional excess of mean squared vector acceleration "
             "error (MSE) over each shell’s own grid minimum. Minimax minimizes this excess. "
-            "The budget limits the expected whole-sphere increase to 5%. Panels b and c compare "
-            "that budget with the whole-sphere optimum. Lines are finite-N predictions. "
-            f"Points are ratios of ensemble means from {meta['realizations']} independent "
-            f"{meta['backend'].upper()} source clouds per N and {meta['probes_per_shell']} probes "
-            "per shell per cloud. Predictions and samples are offset within each N category. "
-            "Bars show pointwise 95% paired bootstrap intervals. "
+            "The budget limits the expected whole-sphere increase to 5%. A finite sample can "
+            "exceed it. Panels b and c compare that budget with the whole-sphere optimum. "
+            "Diamonds show predictions at the "
+            f"softening selected separately on the grid for each N. {samples}"
+            f"Each {meta['backend'].upper()} run measures percentage changes in ensemble means "
+            f"from {meta['realizations']} independent source clouds per N and "
+            f"{meta['probes_per_shell']} probes per shell per cloud. "
+            "Predictions and samples are offset within each N category. "
+            f"Bars show pointwise 95% paired bootstrap intervals. {''.join(interval_notes)}"
             "These static fields do not establish dynamical equilibrium.")
-        return _export(fig, output / "resolution", sources, "Plummer force resolution", caption)
+        return _export(fig, output / "resolution", sources, "Plummer force resolution", caption,
+                       source_base=directory)
+
+
+def _timing_note(ratios, modes, n):
+    """Describe separated time ranges in acquisition order, without inferring a cause."""
+    split = int(np.argmax(np.diff(ratios))) + 1
+    early, late = ratios[:split], ratios[split:]
+    # Require non-overlapping ranges and repeated observations of every mode on both sides.
+    if (round(max(early), 2) >= round(min(late), 2) or
+            any(part.count(mode) < 2 for part in (modes[:split], modes[split:]) for mode in set(modes))):
+        return ""
+    return (f"At N = {n:,}, normalized kernel times shift from {min(early):.2f}–{max(early):.2f} "
+            f"at indices 0–{split-1} to {min(late):.2f}–{max(late):.2f} thereafter. "
+            "Panel a separates this count because its summaries pool both timing ranges. "
+            "The shift limits conclusions about scaling. ")
 
 
 def plot_cuda(directory, output):
+    from matplotlib.lines import Line2D
+
     meta, (raw, errors), sources = _load(directory, "benchmark.json", ["timings.csv", "accuracy.csv"])
     ns = np.array(sorted(meta["counts"]))
     with publication_style():
@@ -124,11 +202,19 @@ def plot_cuda(directory, output):
         speed.set_yscale("log")
         error.set_yscale("log")
         # Use actual run order, including the change of order between rounds.
-        sequence = [r["mode"] for r in raw if int(r["n"]) == ns[-1] and r["kernel_ms"]]
+        largest = [r for r in raw if int(r["n"]) == ns[-1] and r["kernel_ms"]]
+        sequence = [r["mode"] for r in largest]
+        first, ratios = {}, []
+        for row in largest:
+            time = float(row["kernel_ms"])
+            ratios.append(time / first.setdefault(row["mode"], time))
+        timing_note = _timing_note(ratios, sequence, ns[-1])
+        connected = len(ns) - 1 if timing_note else len(ns)
         repeat.set_xlabel("Resident measurement index")
         repeat.set_xticks(range(0, len(sequence), max(1, (len(sequence) + 7) // 8)))
         repeat.margins(x=.035)
         base = None
+        handles = []
         for mode, label, color, marker, line in [
             ("float32", "FP32", BLUE, "o", "-"),
             ("kahan", "FP32 with Kahan summation", ORANGE, "s", "--"),
@@ -140,22 +226,26 @@ def plot_cuda(directory, output):
             p25, median, p75 = np.quantile(ns[:, None]**2 / times / 1e6, [.25, .5, .75], axis=1)
             relative = np.array([next(float(r["relative_l2"]) for r in errors
                                       if r["mode"] == mode and int(r["n"]) == n) for n in ns])
-            style = dict(color=color, marker=marker, ls=line, mfc="white")
+            style = dict(color=color, marker=marker, mfc="white")
+            handles.append(Line2D([], [], label=label, ls=line, **style))
             # Keep paired points legible at shared counts, without changing y values.
             centers = np.arange(len(ns))
-            speed.errorbar(centers + (-.085 if mode in ("float32", "mixed") else .085),
-                           median, yerr=[median - p25, p75 - median], capsize=2, **style)
+            positions = centers + (-.085 if mode in ("float32", "mixed") else .085)
+            speed.plot(positions[:connected], median[:connected], color=color, ls=line, zorder=1.8)
+            speed.errorbar(positions, median, yerr=[median - p25, p75 - median], capsize=2,
+                           ls="none", **style)
             bias = {"kahan": -.10, "mixed": .10}.get(mode, 0.)
-            error.plot(centers + bias, relative, label=label, **style)
+            # Put all connecting lines behind the open symbols of both close series.
+            error.plot(centers + bias, relative, color=color, ls=line, zorder=1.8)
+            error.plot(centers + bias, relative, ls="none", **style)
             order = [i for i, name in enumerate(sequence) if name == mode]
-            repeat.plot(order, times[-1] / times[-1, 0], color=color, marker=marker,
-                        linestyle="none", mfc="white")
+            repeat.plot(order, [ratios[i] for i in order], ms=3.35, ls="none", **style)
             if mode == "float32":
                 base = relative
             elif mode in ("kahan", "mixed"):
                 y = np.divide(base, relative, out=np.full_like(base, np.nan), where=relative > 0)
                 gain.vlines(centers + bias, 0, y, colors=color, linewidth=.9)
-                gain.plot(centers + bias, y, color=color, marker=marker, ls="none", mfc="white")
+                gain.plot(centers + bias, y, ls="none", **style)
         gain.set_ylim(bottom=0)
         label_panel(speed, "a", "Resident kernel throughput")
         label_panel(error, "b", "Agreement with the CPU reference")
@@ -165,7 +255,7 @@ def plot_cuda(directory, output):
         error.set_ylabel("Relative $L_2$ acceleration error")
         repeat.set_ylabel("Kernel time / first kernel time")
         gain.set_ylabel("FP32 error / alternative error")
-        fig.legend(*error.get_legend_handles_labels(), ncol=4, loc="lower center",
+        fig.legend(handles=handles, ncol=4, loc="lower center",
                    bbox_to_anchor=(.5, .015), columnspacing=1.8, handletextpad=.5)
         caption = (
             f"{meta['gpu']}, direct Plummer sums at softening {meta['eps']}, G=M=a=1. "
@@ -175,10 +265,11 @@ def plot_cuda(directory, output):
             "are excluded. Panel b compares all acceleration components with a blocked NumPy FP64 "
             "reference for one shared seeded realization per N. Panel c divides each mode's kernel "
             "times on the largest fixture by its first timed repeat. Indices give the order of "
-            "resident GPU measurements from zero. Panel d resolves the two nearly coincident "
-            "curves in b by dividing the ordinary FP32 error by each alternative's error. "
-            "Markers in a, b and d are offset within each particle count for legibility. Higher ratios indicate "
-            "closer agreement with the same reference. These are discrete force comparisons.")
+            f"resident GPU measurements from zero. {timing_note}"
+            "Panel d resolves the two nearly coincident curves in b by dividing the ordinary "
+            "FP32 error by each alternative's error. Higher ratios in d indicate closer agreement "
+            "with the same reference. Markers in a, b and d are offset within each particle "
+            "count for legibility. These are discrete force comparisons.")
         return _export(fig, output / "precision", sources, "CUDA throughput and precision", caption)
 
 

@@ -58,11 +58,15 @@ This gives $S_s=0.00560476$ for the outer fifth and $8/105$ for the whole sphere
 
 ### Where the change happens
 
-![Particle projection and local error change in the 65,536-source model](../examples/softening/profile.png)
+![Absolute error at both softenings and its percentage change at each radius](../examples/softening/profile.png)
 
-The left panel projects one cloud onto the sky plane, cropped to four scale radii on either side. Color shows particle counts in cells of side $a/16$ on a square-root scale. The right panel is an ensemble prediction at **three-dimensional** radius $r$. The dotted lines mark the shell boundaries. The curve compares $\varepsilon/a=0.06133$ with $0.05227$. [Radial data](../examples/softening/radial.csv) · [Vector PDF](../examples/softening/profile.pdf) · [Code](../celestial_waltz/profile.py)
+Both panels use **three-dimensional** radius. The dotted lines mark the shell boundaries. At $N=65{,}536$ the whole-sphere optimum is $\varepsilon/a=0.05227$ and the 5% budget selects $0.06133$. For the first setting, the local mean squared error drops by a factor of about 910 between the center and $4a$. Panel (b) weights each percentage change equally by eye. Integrating the loss requires the absolute values in panel (a), weighted by the mass at each radius.
 
-The two curves of local loss cross near $r/a=0.31$ and $1.20$. The larger softening helps near the center, where symmetry forces the mean acceleration to vanish and variance dominates. Farther out it increases the bias enough to raise total loss, peaking at about **+9.8%** near $0.645a$. It helps again in the outskirts. A shell average thus conceals opposite changes even within the inner fifth.
+In the inner fifth the increase in mean squared error is $1.855\times10^{-5}$, about 130 times the decrease of $1.432\times10^{-7}$ in the outer fifth, in squared acceleration units. Both shells carry equal mass. The calculation includes the 8.69% of the total mass beyond the plotted range, about 43% of the outer fifth.
+
+[Radial data](../examples/softening/radial.csv) · [Vector PDF](../examples/softening/profile.pdf) · [Code](../celestial_waltz/profile.py)
+
+The two curves of local loss cross near $r/a=0.31$ and $1.20$. At the center symmetry forces the mean acceleration to vanish, so the 18% reduction there comes entirely from lower variance. Farther out it increases the bias enough to raise total loss, peaking at about **+9.8%** near $0.645a$. It helps again in the outskirts. A shell average thus conceals opposite changes even within the inner fifth.
 
 ### Dependence on the shell boundaries
 
@@ -114,9 +118,9 @@ $$
 
 ## Direct check on the GPU
 
-The [CUDA kernel](../celestial_waltz/gravity.cu) sums physical pair contributions in FP64, without using any of the analytic angular integrals. For each $N$ we draw 512 independent clouds and 128 random probes per shell per cloud. Across the five sizes this yields **17,163,091,968 probe–source pairs**. Each pair is evaluated at six softenings (the three shell minima, global, 5% and minimax) for **102,978,551,808 force contributions**. Reusing the same coordinates makes comparisons between settings paired.
+The [CUDA kernel](../celestial_waltz/gravity.cu) sums physical pair contributions in FP64, without using any of the analytic angular integrals. For each $N$ we draw 512 independent clouds and 128 random probes per shell per cloud. Across the five sizes each run uses **17,163,091,968 probe–source pairs**. Each pair is evaluated at six softenings (the three shell minima, global, 5% and minimax) for **102,978,551,808 force contributions**. Reusing the same coordinates makes comparisons between settings paired.
 
-The following changes are ratios of ensemble means minus one, relative to the global choice. Parentheses are pointwise 95% intervals from 4,096 paired percentile bootstrap resamples. The resampling unit is an entire cloud with all probes and settings. Treating shared probes as independent would understate uncertainty.
+The first run uses random seed 1729. The following changes are ratios of ensemble means minus one, relative to the global choice. Parentheses are pointwise 95% intervals from 4,096 paired percentile bootstrap resamples. The resampling unit is an entire cloud with all probes and settings. Treating shared probes as independent would understate uncertainty.
 
 | $N$ | Outer MSE change | Whole-sphere MSE change |
 |---:|---:|---:|
@@ -126,9 +130,27 @@ The following changes are ratios of ensemble means minus one, relative to the gl
 | 16,384 | −13.43% (−13.71, −13.15) | +4.86% (4.46, 5.23) |
 | 65,536 | −13.32% (−13.55, −13.10) | +4.77% (4.41, 5.14) |
 
-All five outer intervals in this table contain their predictions. Across all six settings and four reported regions including the whole sphere, all 120 absolute sample means lie within 1.93 estimated standard errors of their predictions. Paired changes are a stricter test. **12 of 100** non-baseline intervals miss the predicted change, with seven misses at 1,024, four at 4,096 and one at 16,384. These include the whole-sphere 5% comparisons at 1,024 and 4,096. Intervals at a given size share draws, so misses can cluster. They have no simultaneous coverage guarantee. Independent replications would help distinguish sampling variation from systematic disagreement.
+All five outer intervals in this table contain their predictions. Across all six settings and four reported regions including the whole sphere, all 120 absolute sample means lie within 1.93 estimated standard errors of their predictions. Paired changes are a stricter test. **12 of 100** non-baseline intervals miss the predicted change, with seven misses at 1,024, four at 4,096 and one at 16,384. These include the whole-sphere 5% comparisons at 1,024 and 4,096. Intervals at a given size share draws, so misses can cluster. They have no simultaneous coverage guarantee.
 
 The budget applies to the ratio of **expected** losses. Of 2,560 paired clouds, all showed lower measured outer loss, yet only 1,186 met the 5% threshold on their own measured global loss. The sample at 4,096 also illustrates how even the finite ensemble can exceed 5%. The [raw cloud table](../examples/softening/clouds.csv) preserves those fluctuations.
+
+### Does the result survive a new draw?
+
+We repeated the full calculation after seeing the misses, changing only the seed from 1729 to 1730. The second run uses 2,560 new source clouds, new probes and new bootstrap samples. The policy grid, quadrature results and selected lengths are byte-identical. This checks sensitivity to sampling. Both runs share the same code and hardware.
+
+| $N$ | Replication, outer change (95% interval) | Replication, whole-sphere change (95% interval) |
+|---:|---:|---:|
+| 256 | −12.46% (−12.91, −12.04) | +4.58% (4.05, 5.12) |
+| 1,024 | −12.70% (−13.09, −12.33) | +4.93% (4.45, 5.40) |
+| 4,096 | −12.59% (−12.91, −12.28) | +5.09% (4.64, 5.53) |
+| 16,384 | −13.58% (−13.86, −13.29) | +4.88% (4.48, 5.27) |
+| 65,536 | −13.49% (−13.73, −13.27) | +5.13% (4.79, 5.48) |
+
+The two earlier whole-sphere misses disappear. All ten intervals here include their predictions. Across all 100 non-baseline comparisons in the repeat, one interval misses, for the middle shell at 4,096 with the outer-optimal softening. Different draws move several related estimates together. Two runs give limited information about long-run coverage.
+
+At 65,536, the two sample means bracket the 5% threshold. Neither contradicts the predicted **4.88%** increase. In the repeat, only 1,174 of 2,560 individual clouds met the global threshold, while all 2,560 showed lower measured outer loss. The figure displays the two estimates separately.
+
+[Second run](../examples/softening/replication/study.json) · [Per-cloud losses](../examples/softening/replication/clouds.csv) · [Predictions and intervals](../examples/softening/replication/comparison.csv) · [Checks using raw draws](../tests/test_study.py)
 
 ## Reproduce or extend the experiment
 
@@ -145,6 +167,7 @@ python -m celestial_waltz.profile --output results/profile
 ```bash
 python -m pip install -e ".[cuda,plot]"
 celestial-waltz softening --backend cuda --seed 1729 --realizations 512 --probes 128 --output results/ensemble
+celestial-waltz softening --backend cuda --seed 1730 --realizations 512 --probes 128 --output results/ensemble/replication
 celestial-waltz study-figures --study results/ensemble
 ```
 

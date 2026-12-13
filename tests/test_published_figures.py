@@ -18,7 +18,7 @@ def sha(path):
 class TestPublishedFigures(unittest.TestCase):
     def test_print_geometry_caption_and_measurement_sources(self):
         files = [*ROOT.glob("examples/**/*.figure.json"), *ROOT.glob("images/*.figure.json")]
-        self.assertEqual(len(files), 11)
+        self.assertEqual(len(files), 13)
         for path in files:
             with self.subTest(figure=path.stem):
                 stem = path.name.removesuffix(".figure.json")
@@ -33,7 +33,7 @@ class TestPublishedFigures(unittest.TestCase):
                                  meta["caption"])
                 for item in meta["sources"]:
                     source = path.parent / item["file"]
-                    if stem == "snapshots" and not source.exists():
+                    if stem in ("snapshots", "return") and not source.exists():
                         source = path.parent / "checks" / item["file"]
                     self.assertEqual(sha(source), item["sha256"])
                 details = meta["figure_metadata"]
@@ -44,7 +44,8 @@ class TestPublishedFigures(unittest.TestCase):
                     for file, expected in details["source_sha256"].items():
                         self.assertEqual(sha(ROOT / file), expected)
                 else:
-                    module = {"snapshots": "plate", "checks": "passage_figure",
+                    module = {"snapshots": "plate", "return": "plate", "checks": "passage_figure",
+                              "sensitivity": "sensitivity_figure",
                               "profile": "profile"}.get(stem, "study_figures")
                     self.assertEqual(details["renderer_sha256"], sha(ROOT / "celestial_waltz" / (module + ".py")))
 

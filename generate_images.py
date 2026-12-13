@@ -14,7 +14,8 @@ from statistics import median
 from pathlib import Path
 
 import nbody
-from celestial_waltz.plotting import COLORS, export_figure, figure_size, label_panel, publication_style, style_axes
+from celestial_waltz.plotting import (BLUE, INK, ORANGE, export_figure, figure_size, label_panel,
+                                      publication_style, style_axes)
 
 SEED = 42
 DT = 0.01
@@ -33,17 +34,17 @@ class Illustration:
 
 
 GALLERY = (
-    Illustration("spiral", "spiral_galaxy", "Toy spiral after evolution", 500, 300,
-                 "The initial spiral uses approximate point-mass orbital speeds."),
+    Illustration("spiral", "spiral_galaxy", "Toy dispersal from a spiral", 500, 300,
+                 "The initial spiral lies within a projected radius of one."),
     Illustration("plummer", "plummer_sphere", "Plummer sphere at initialization", 500, 0,
                  "The isolated Plummer sampler uses a scale radius of one."),
-    Illustration("kuzmin", "kuzmin_disk", "Disk with exponential initial radii", 500, 200,
+    Illustration("kuzmin", "kuzmin_disk", "Toy dispersal from a disk", 500, 200,
                  "Initial radii follow an exponential distribution with mean one. "
                  "The filename retains the historical Kuzmin label."),
-    Illustration("two_galaxies", "galaxy_collision", "Two interacting toy spirals", 300, 200,
-                 "Blue circles and vermilion triangles identify the first and second original "
-                 "groups in particle order. The initial centroid separation is four and "
-                 "the initial relative speed is one."),
+    Illustration("two_galaxies", "galaxy_collision", "Toy dispersal of two groups", 300, 200,
+                 "Dark filled circles mark the first group and open vermilion triangles "
+                 "mark the second. Both start as spirals, with centroid separation four "
+                 "and relative speed one."),
 )
 
 
@@ -79,9 +80,12 @@ def render(case, points, output):
     if groups == 2:
         caption += f"Each group contains {case.count_per_group} particles. "
     if case.steps:
-        caption += (f"The Barnes-Hut solver used opening angle {THETA:g}, softening {EPS:g} "
-                    f"and {case.steps} leapfrog steps of size {DT:g}. "
-                    "The snapshot illustrates a nonequilibrium model without a convergence test.")
+        caption += ("This legacy example starts out of equilibrium with internal speeds "
+                    "based on a central point mass. The particles interact through their "
+                    f"distributed gravity. The Barnes-Hut solver used opening angle {THETA:g}, "
+                    f"softening {EPS:g} and {case.steps} coarse leapfrog steps of size {DT:g}. "
+                    "The debris pattern illustrates this one realization. Without step "
+                    "refinement, its sensitivity to integration error remains unknown.")
     else:
         caption += "The positions are shown as sampled, with zero integration steps."
     sources = [Path(__file__), Path(nbody.__file__)]
@@ -111,11 +115,12 @@ def render(case, points, output):
             fig.subplots_adjust(left=.083, bottom=.152, top=.91, right=.968, wspace=.276)
             for ax in (overview, detail):
                 style_axes(ax, grid=False)
-                for i, (key, marker) in enumerate([("direct", "o"), ("bh", "^")][:groups]):
-                    group = slice(i * case.count_per_group, (i + 1) * case.count_per_group)
-                    ax.scatter(x[group], y[group], color=COLORS[key], marker=marker,
-                               s=(7 if i else 5) if ax is overview else (11 if i else 8),
-                               linewidths=0, alpha=0.8)
+                n = case.count_per_group
+                ax.scatter(x[:n], y[:n], color=INK if groups == 2 else BLUE, marker="o",
+                           s=5 if ax is overview else 8, linewidths=0, alpha=.85)
+                if groups == 2:
+                    ax.scatter(x[n:], y[n:], marker="^", facecolors="none", edgecolors=ORANGE,
+                               s=17 if ax is overview else 24, linewidths=.7)
                 ax.set_aspect("equal", adjustable="box")
                 for axis in (ax.xaxis, ax.yaxis):
                     axis.set_major_locator(MaxNLocator(nbins=6, steps=[1, 2, 2.5, 5, 10]))

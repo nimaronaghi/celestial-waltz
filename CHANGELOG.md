@@ -2,20 +2,24 @@
 
 ## Unreleased
 
-- Standardize eleven scientific figures with STIX text and math, external
-  captions, embedded PDF fonts, editable SVGs and 600 dpi previews. Add a
-  three-epoch count map, gallery coordinates and automated layout checks.
+- Standardize thirteen scientific figures with STIX text and math, external
+  captions, embedded PDF fonts, editable SVGs and 600 dpi previews. Add
+  six count maps on one scale, a paired control figure, the gallery coordinates
+  and automated layout checks.
+- Repeat the full Plummer force study with 2,560 new clouds. Publish all
+  paired estimates and check both sets of intervals from the raw samples.
+- Extend the circular-orbit verification through 1,024 steps per period.
 - Retire the empty recorder output and the duplicate animation in the root.
   Keep the original illustration under `images/`.
 
 - Add a two-cloud encounter movie and time series. Reproduce the same
   leapfrog calculation on NumPy or CUDA, and compare a second timestep
   at identical epochs. Render a movie with the optional `film` extra.
-- Test a third timestep, extend the encounter to time 150 and compare
-  two center definitions. Add 24 smaller encounters and eight isolated controls.
+- Track three timesteps and two center definitions to time 150 at all
+  1,801 epochs. Add 24 smaller encounters and eight isolated controls.
 - Replay the encounter with four CUDA force modes at fixed host precision.
   Compare matched particles and publish the displacement history.
-- Check three complete particle snapshots, rendering and conservation
+- Check six complete particle snapshots, rendering and conservation
   diagnostics on CPU in CI. Verify GPU trajectories locally.
 - Document the timing shift at the largest benchmark size and report
   static force errors relative to the RMS field strength.

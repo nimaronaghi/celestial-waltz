@@ -42,10 +42,11 @@ are guides. Exact zeros are omitted on logarithmic axes.
 celestial-waltz validate --output results/two-body --plot
 ```
 
-This evolves an equal-mass circular binary for three orbits at 64, 128, and 256
-steps per orbit. It compares numerical trajectories with the analytic orbit,
-measures energy and momentum errors, and estimates the convergence order of
-leapfrog and RK4. A failing check returns a nonzero exit status.
+This evolves an equal-mass circular binary for three orbits at 64, 128, 256,
+512 and 1,024 steps per orbit. It estimates the convergence order of leapfrog
+and RK4 from the final position error at each resolution. The three finest
+runs for each method must also pass the energy and momentum checks. A failing
+check returns a nonzero exit status.
 
 Outputs include `report.json`, `convergence.csv`, and raw trajectories at the
 finest resolution. With `--plot`, the command also writes PDF, SVG, and 600 dpi

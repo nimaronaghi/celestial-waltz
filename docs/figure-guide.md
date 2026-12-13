@@ -6,19 +6,30 @@ Select a figure title for the 600 dpi PNG. The PDF embeds the fonts and preserve
 
 | Figure | Manuscript artwork | Evidence |
 |---|---|---|
-| [Three frames on one count scale](../examples/encounter/snapshots.png) | [PDF](../examples/encounter/snapshots.pdf) · [SVG](../examples/encounter/snapshots.svg) | [Caption](../examples/encounter/snapshots.caption.txt) · [Inputs](../examples/encounter/snapshots.figure.json) |
+| [Three epochs during the film](../examples/encounter/snapshots.png) | [PDF](../examples/encounter/snapshots.pdf) · [SVG](../examples/encounter/snapshots.svg) | [Caption](../examples/encounter/snapshots.caption.txt) · [Inputs](../examples/encounter/snapshots.figure.json) |
+| [Three epochs after the film](../examples/encounter/return.png) | [PDF](../examples/encounter/return.pdf) · [SVG](../examples/encounter/return.svg) | [Caption](../examples/encounter/return.caption.txt) · [Inputs](../examples/encounter/return.figure.json) |
 | [Return passage and numerical sensitivity](../examples/encounter/checks/checks.png) | [PDF](../examples/encounter/checks/checks.pdf) · [SVG](../examples/encounter/checks/checks.svg) | [Caption](../examples/encounter/checks/checks.caption.txt) · [Inputs](../examples/encounter/checks/checks.figure.json) |
+| [Eight pairs of encounters and controls](../examples/encounter/checks/sensitivity.png) | [PDF](../examples/encounter/checks/sensitivity.pdf) · [SVG](../examples/encounter/checks/sensitivity.svg) | [Caption](../examples/encounter/checks/sensitivity.caption.txt) · [Inputs](../examples/encounter/checks/sensitivity.figure.json) |
 | [CUDA performance and precision](../examples/cuda/precision.png) | [PDF](../examples/cuda/precision.pdf) · [SVG](../examples/cuda/precision.svg) | [Caption](../examples/cuda/precision.caption.txt) · [Inputs](../examples/cuda/precision.figure.json) |
-| [Where smoothing helps](../examples/softening/profile.png) | [PDF](../examples/softening/profile.pdf) · [SVG](../examples/softening/profile.svg) | [Caption](../examples/softening/profile.caption.txt) · [Inputs](../examples/softening/profile.figure.json) |
+| [Local error by radius](../examples/softening/profile.png) | [PDF](../examples/softening/profile.pdf) · [SVG](../examples/softening/profile.svg) | [Caption](../examples/softening/profile.caption.txt) · [Inputs](../examples/softening/profile.figure.json) |
 | [Regional error and uncertainty](../examples/softening/resolution.png) | [PDF](../examples/softening/resolution.pdf) · [SVG](../examples/softening/resolution.svg) | [Caption](../examples/softening/resolution.caption.txt) · [Inputs](../examples/softening/resolution.figure.json) |
 | [Circular-orbit verification](../examples/validation/validation.png) | [PDF](../examples/validation/validation.pdf) · [SVG](../examples/validation/validation.svg) | [Caption](../examples/validation/validation.caption.txt) · [Inputs](../examples/validation/validation.figure.json) |
-| [CPU runtime and force error](../examples/force-benchmark/benchmark.png) | [PDF](../examples/force-benchmark/benchmark.pdf) · [SVG](../examples/force-benchmark/benchmark.svg) | [Caption](../examples/force-benchmark/benchmark.caption.txt) · [Inputs](../examples/force-benchmark/benchmark.figure.json) |
-| [Isolated Plummer sample](../images/plummer_sphere.png) | [PDF](../images/plummer_sphere.pdf) · [SVG](../images/plummer_sphere.svg) | [Caption](../images/plummer_sphere.caption.txt) · [Inputs](../images/plummer_sphere.figure.json) |
-| [Disk with exponential starting radii](../images/kuzmin_disk.png) | [PDF](../images/kuzmin_disk.pdf) · [SVG](../images/kuzmin_disk.svg) | [Caption](../images/kuzmin_disk.caption.txt) · [Inputs](../images/kuzmin_disk.figure.json) |
-| [Toy spiral after evolution](../images/spiral_galaxy.png) | [PDF](../images/spiral_galaxy.pdf) · [SVG](../images/spiral_galaxy.svg) | [Caption](../images/spiral_galaxy.caption.txt) · [Inputs](../images/spiral_galaxy.figure.json) |
-| [Interaction of two toy spirals](../images/galaxy_collision.png) | [PDF](../images/galaxy_collision.pdf) · [SVG](../images/galaxy_collision.svg) | [Caption](../images/galaxy_collision.caption.txt) · [Inputs](../images/galaxy_collision.figure.json) |
+| [Small-system CPU runtime and force error](../examples/force-benchmark/benchmark.png) | [PDF](../examples/force-benchmark/benchmark.pdf) · [SVG](../examples/force-benchmark/benchmark.svg) | [Caption](../examples/force-benchmark/benchmark.caption.txt) · [Inputs](../examples/force-benchmark/benchmark.figure.json) |
 
-The last four entries illustrate the older initial conditions. Each left panel includes every particle. The companion panel magnifies a square centered on the coordinate-wise median. Both axes have the same length per code unit. The titles report how many particle centers lie inside the crop. See [the saved coordinates](../images/) and [gallery generator](../generate_images.py). The filenames retain the historical names of the examples. In particular, the disk uses exponential initial radii.
+[Download all 13 figures and captions as a ZIP](https://github.com/nimaronaghi/celestial-waltz/releases/download/encounter-data-v1/Celestial-Waltz-Figures.zip). The bundle includes the supplementary examples below.
+
+### Supplementary illustrations from the original simulator
+
+| Figure | Manuscript artwork | Evidence |
+|---|---|---|
+| [Isolated Plummer sample](../images/plummer_sphere.png) | [PDF](../images/plummer_sphere.pdf) · [SVG](../images/plummer_sphere.svg) | [Caption](../images/plummer_sphere.caption.txt) · [Inputs](../images/plummer_sphere.figure.json) |
+| [Dispersal from a disk seed](../images/kuzmin_disk.png) | [PDF](../images/kuzmin_disk.pdf) · [SVG](../images/kuzmin_disk.svg) | [Caption](../images/kuzmin_disk.caption.txt) · [Inputs](../images/kuzmin_disk.figure.json) |
+| [Dispersal from a spiral seed](../images/spiral_galaxy.png) | [PDF](../images/spiral_galaxy.pdf) · [SVG](../images/spiral_galaxy.svg) | [Caption](../images/spiral_galaxy.caption.txt) · [Inputs](../images/spiral_galaxy.figure.json) |
+| [Two-group dispersal](../images/galaxy_collision.png) | [PDF](../images/galaxy_collision.pdf) · [SVG](../images/galaxy_collision.svg) | [Caption](../images/galaxy_collision.caption.txt) · [Inputs](../images/galaxy_collision.figure.json) |
+
+Each left panel includes every particle. The right panel magnifies a square centered on the coordinate-wise median. Both axes have the same length per code unit. The titles report the number of particles in each field. See [the saved coordinates](../images/) and [gallery generator](../generate_images.py).
+
+The historical filenames describe initial conditions. The disk starts with exponential radii. The disk and spiral examples assign speeds using a central point mass and then evolve the particles under distributed self-gravity with a coarse step. They illustrate dispersal. They establish neither equilibrium nor the cause of the dispersal. The [Plummer encounter](encounter.md) includes separate timestep and force-precision tests.
 
 ## Redraw existing results
 
@@ -31,14 +42,15 @@ celestial-waltz study-figures --study examples/softening --cuda examples/cuda --
 celestial-waltz profile --output results/figures
 celestial-waltz plate --output results/figures
 celestial-waltz passage-figure --output results/figures
+celestial-waltz sensitivity-figure --output results/figures
 python generate_images.py --from-csv images --output results/gallery
 ```
 
-Omit `--from-csv images` to rerun the four CPU examples. To recreate the film and its time series, see the [encounter recipe](encounter.md#reproduction). The video uses larger, light-on-dark type for playback. The [three-panel figure](../examples/encounter/snapshots.pdf) uses square cells, a common count scale and a white background for print.
+Omit `--from-csv images` to rerun the four CPU examples. To recreate the film and its time series, see the [encounter recipe](encounter.md#reproduction). The video uses larger, light-on-dark type for playback. The [film epochs](../examples/encounter/snapshots.pdf) and [later epochs](../examples/encounter/return.pdf) use square cells, a common count scale and a white background for print.
 
 ## Physical layout and typography
 
-All eleven figures use the same [Matplotlib style and exporter](../celestial_waltz/plotting.py). The double-column canvas is 183 mm wide. Heights vary to fit each panel arrangement. Keep the aspect ratio fixed during placement.
+All thirteen figures use the same [Matplotlib style and exporter](../celestial_waltz/plotting.py). The double-column canvas is 183 mm wide. Heights vary to fit each panel arrangement. Keep the aspect ratio fixed during placement.
 
 | Property | Print setting |
 |---|---|
@@ -62,11 +74,11 @@ The [AAS Graphics Guide](https://journals.aas.org/graphics-guide/) discusses sin
 
 ## Reading the validation figure
 
-The four panels answer complementary questions:
+Each panel tests a different property of the numerical orbit.
 
 | Panel | Quantity | Interpretation |
 |---|---|---|
-| (a) Orbit | $x/d_0$ versus $y/d_0$ at 256 steps per period | Gross geometry compared with the analytic circle |
+| (a) Orbit | $x/d_0$ versus $y/d_0$ at 1,024 steps per period | Gross geometry compared with the analytic circle |
 | (b) Trajectory error | $\lVert\delta\mathbf r\rVert/d_0$ versus $t/P$ | Deviations that are hidden by overlapping orbit curves |
 | (c) Convergence | Final $\lVert\delta\mathbf r\rVert/d_0$ versus $h=\Delta t/P$ | Error change as the timestep is reduced |
 | (d) Energy | $\lvert E(t)-E(0)\rvert/\lvert E(0)\rvert$ versus $t/P$ | Conservation behavior over the recorded interval |
@@ -86,38 +98,14 @@ places each guide below its corresponding data for visual separation. These
 curves are not fitted slopes. Pairwise observed orders are calculated from the
 saved errors and reported separately.
 
-Exactly zero errors are masked on logarithmic axes; no positive floor is
-inserted. This includes the initially exact state and any later exact-zero
-samples. The values remain zero in the source tables. Such omissions must be
-mentioned in the caption, since an artificial floor could otherwise be mistaken
-for numerical precision or a measured error plateau.
-
-**Caption for the recorded validation example.** Circular-binary verification
-with direct Newtonian gravity. Two particles of mass $1/2$ have total mass
-$M=1$, initial separation $d_0=1$, opposite tangential speeds $1/2$, $G=1$, and
-zero softening. The analytic period is $P=2\pi$. Leapfrog and classical RK4 are
-integrated for $3P$ at 64, 128, and 256 steps per period. (a) The first particle's
-orbit compared with the analytic solution, with staggered samples from the last period at 256 steps per period.
-(b) Its position-error norm divided by $d_0$ at the same resolution.
-(c) Final position error at $3P$ versus $h=\Delta t/P$; the $h^2$ and $h^4$
-guides are normalized to 0.4 times the corresponding finest-resolution error,
-not fitted to the data. (d) Absolute relative energy error at 256 steps
-per period. Exact zeros are omitted from logarithmic displays and retained in
-the data. Package version 0.2.0; the saved report records Python 3.12.14 and
-identifies the solver by SHA256. This smooth two-body check does not validate
-arbitrary galaxy trajectories.
-
-Use the generated caption when rendering another duration or dataset: the
-example text above describes only the checked-in three-period experiment.
+At 64, 128, 256, 512 and 1,024 steps per period, leapfrog gives successive orders of 1.9959, 1.9990, 1.9998 and 1.9999. RK4 gives 4.5424, 4.3738, 4.2310 and 4.1309. The estimates approach the expected orders of two and four as the step decreases. Panels (a), (b) and (d) use the finest trajectory. Exact zeros stay in the source data and are omitted from logarithmic axes. The [generated caption](../examples/validation/validation.caption.txt) specifies the setup and normalization.
 
 ## Reading the force benchmark
 
 The timing panel uses the median of repeated measurements, with the 25th–75th
 percentile interval calculated from the raw samples by linear interpolation.
 This is an interquartile range, not a standard error or confidence interval.
-The five repeats time the same fixture; they are not five independent draws
-from a particle distribution. A narrow interval establishes repeatability
-within that run, not portability to another machine.
+The five repeats reuse one particle distribution at each count. A narrow interval describes repeatability within that run.
 
 The accuracy panel displays normalized RMS acceleration error as a percentage,
 $100\eta$, where
@@ -133,30 +121,13 @@ errors do not acquire uncertainty bars from repeated wall-clock measurements.
 A timing curve over four small particle counts does not by itself establish
 an asymptotic complexity or a larger-$N$ crossover.
 
-**Caption for the recorded benchmark example.** CPU force-evaluation cost and
-accuracy for $N=32,64,128,256$ equal-mass particles, sampled uniformly in
-$[-1,1]^3$ with seed 42 and zero velocities. Total mass is one, $G=1$,
-softening is $\varepsilon=0.05$, and the Barnes–Hut opening parameter is
-$\theta=0.5$. Both solvers receive the same unchanged positions and masses at
-each $N$. (a) Median acceleration-evaluation time from five repeats after one
-untimed warmup; intervals span the linearly interpolated 25th and 75th
-percentiles and describe execution variability. Solver order alternates across
-repeats. Timing includes Barnes–Hut construction and excludes initialization,
-integration, error calculation, plotting, and file I/O. (b) Barnes–Hut RMS
-acceleration error relative to direct summation, expressed as a percentage.
-Measurements used CPython 3.12.14 on Windows 11; the saved metadata provides
-the processor identifier, clock information, fixture hashes, and solver-source
-hash. These measurements assess the recorded implementation and machine;
-they do not imply a general tree speedup or an error bound for other systems.
+With 32 to 256 particles, direct summation had the lower median time at all four counts. Only Barnes–Hut errors appear in panel (b). Each symbol represents one fixture and no curve is fitted through the points. The [caption](../examples/force-benchmark/benchmark.caption.txt) specifies the particles, opening parameter and timing boundaries.
 
 ## Provenance and editing
 
 The saved experiment reports identify the solver version and source hash. The
 figure metadata identifies the input files and rendering code used for that
-export. These identities answer different questions: which implementation
-produced the numbers, and which renderer turned those numbers into a figure.
-A figure redraw must preserve the former rather than substitute the current
-solver's identity for an older experiment.
+export. These records let a reader distinguish the original solver from a later redraw of its measurements.
 
 Make plotting changes in code and rerender. If a journal requires external
 layout edits, retain the generated originals and record those edits separately.

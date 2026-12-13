@@ -286,8 +286,8 @@ def plot_benchmark(result, output_dir, *, data_sources=None, show_replicates=Fal
     ``result`` is the mapping returned by :func:`run_benchmark` or a path
     to a directory containing ``raw_timings.csv`` and ``metadata.json``.
     A saved directory can therefore be replotted without rerunning timings.
-    The timing panel shows median and 25th--75th percentiles; the accuracy
-    panel shows median normalized RMS error as a percentage on a linear axis.
+    The timing panel shows median and 25th--75th percentiles. The accuracy
+    panel shows one Barnes-Hut error per fixture on a linear percentage axis.
     PNG (600 dpi), PDF, SVG, caption and provenance exports share the basename
     ``benchmark``. Optional plotting packages are imported only on demand.
     """
@@ -358,49 +358,60 @@ def plot_benchmark(result, output_dir, *, data_sources=None, show_replicates=Fal
             axes[0].errorbar(
                 counts, median, yerr=[median - q25, q75 - median],
                 marker=marker, linestyle=linestyle, color=COLORS[mode],
-                markerfacecolor="white", capsize=3.5, elinewidth=0.8, zorder=3,
+                markerfacecolor="white", capsize=3.5, elinewidth=0.8, zorder=3, label=label,
             )
             if show_replicates:
                 for count in counts:
                     values = groups[mode, count]["times"]
                     axes[0].scatter(np.full(values.size, count), values, s=7,
                                     color=COLORS[mode], alpha=0.35, zorder=2)
-            axes[1].plot(
-                counts, [groups[mode, count]["error_percent"] for count in counts],
-                marker=marker, linestyle=linestyle, color=COLORS[mode],
-                markerfacecolor="white", label=label, zorder=3,
-            )
+        # Errors describe individual fixtures. Keep the reference in the record
+        # but show only the discrepancy between the two solvers in panel (b).
+        errors = [groups["bh", count]["error_percent"] for count in counts]
+        axes[1].plot(counts, errors, marker="s", linestyle="none", color=COLORS["bh"],
+                     markersize=5, zorder=3)
         if all((group["times"] > 0).all() for group in groups.values()):
             axes[0].set_yscale("log")
         axes[0].margins(y=0.17)
         axes[0].set_ylabel("Median time (ms)")
         axes[1].set_ylabel("Relative RMS force error (%)")
         axes[1].yaxis.set_major_locator(MaxNLocator(nbins=6, steps=[1, 2, 2.5, 5, 10]))
-        # Keep the direct-summation zero visible; no log transform or epsilon floor.
-        errors = [group["error_percent"] for group in groups.values()
-                  if math.isfinite(group["error_percent"])]
-        error_scale = max(errors, default=0.0)
-        if error_scale == 0:
-            axes[1].set_ylim(-0.05, 0.5)
-        else:
-            axes[1].set_ylim(-0.07 * error_scale, 1.15 * error_scale)
+        finite = [error for error in errors if math.isfinite(error)]
+        error_scale = max(finite, default=0.0) or 1.0
+        # Allow room for genuinely zero Barnes-Hut errors at the lower edge.
+        lower = -0.07 * error_scale if min(finite, default=1.0) < 0.05 * error_scale else 0
+        axes[1].set_ylim(lower, 1.17 * error_scale)
+        if not finite:
+            axes[1].text(0.5, 0.5, "No defined force errors", ha="center", va="center",
+                         transform=axes[1].transAxes)
+        elif len(counts) <= 5 and all(b / a >= 1.5 for a, b in zip(counts, counts[1:])):
+            for count, value in zip(counts, errors):
+                if math.isfinite(value):
+                    axes[1].annotate(f"{value:.3g}", (count, value), xytext=(0, 6),
+                                     textcoords="offset points", ha="center", va="bottom",
+                                     bbox={"facecolor": "white", "edgecolor": "none", "pad": 0.5})
         for ax in axes:
             _particle_axis(ax, counts)
             style_axes(ax)
-        label_panel(axes[0], "a", title="CPU force evaluation")
-        label_panel(axes[1], "b", title="Agreement with direct summation")
+        small = counts[-1] <= 256  # largest fixture in the archived small-N check
+        label_panel(axes[0], "a", title="Small-$N$ CPU timings" if small else "CPU timings")
+        label_panel(axes[1], "b", title="Barnes–Hut force error")
         fig.legend(loc="lower center", bbox_to_anchor=(0.5, 0.02), ncols=2)
 
         scope = metadata["timing_scope"].replace("; includes", ", including").replace("; excludes", " and excluding")
+        scope_note = "Small-N CPU check. " if small else "CPU force benchmark. "
+        if all(groups["direct", n]["quartiles"][1] < groups["bh", n]["quartiles"][1] for n in counts):
+            scope_note += ("Direct summation had a lower median time at every tested count. "
+                           "These measurements do not locate a crossover. ")
         caption = (
-            "Direct summation and Barnes-Hut force evaluation on identical seeded, "
-            "fixed-total-mass particle fixtures. (a) Median elapsed wall-clock time with error bars "
+            f"{scope_note}Both solvers receive the same seeded fixture at each count. "
+            "(a) Median elapsed wall-clock time with error bars "
             "spanning the 25th to 75th percentiles (linearly interpolated sample quantiles). "
             "Intervals may be smaller than the markers. Timing spread describes execution variability. "
-            "(b) Median normalized RMS acceleration error relative to direct summation, "
+            "(b) Median Barnes-Hut RMS acceleration error relative to direct summation, "
             "expressed as 100 times the RMS norm of the acceleration "
             "difference divided by the RMS norm of the direct acceleration. "
-            "The direct reference is zero on the linear accuracy axis. "
+            "Each point represents one fixture. Repeated timings reuse its positions. "
             f"Particle counts were {', '.join(str(n) for n in counts)}. "
             f"Parameters were seed={metadata['seed']}, theta={metadata['theta']}, "
             f"softening eps={metadata['eps']}, G={metadata['G']} and total mass={metadata['total_mass']}. "
@@ -408,7 +419,7 @@ def plot_benchmark(result, output_dir, *, data_sources=None, show_replicates=Fal
             f"{metadata['warmup_evaluations_per_solver']} untimed warmup. "
             f"The fixture was a {metadata['fixture'].replace('; ', ', ')}. "
             f"Timings cover {scope}. "
-            "Connecting lines guide the eye."
+            "Connecting lines in panel (a) guide the eye."
         )
         if show_replicates:
             caption += " Faint points in panel (a) show individual timing replicates."

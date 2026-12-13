@@ -16,7 +16,7 @@
     "svg",
     "png"
   ],
-  "caption": "Plummer force recovery with a single softening length, G=M=a=1. The inner and outer shells each contain 20% of the smooth mass. Panel a shows the largest fractional excess of mean squared vector acceleration error (MSE) over each shell\u2019s own grid minimum. Minimax minimizes this excess. The budget limits the expected whole-sphere increase to 5%. Panels b and c compare that budget with the whole-sphere optimum. Lines are finite-N predictions. Points are ratios of ensemble means from 512 independent CUDA source clouds per N and 128 probes per shell per cloud. Predictions and samples are offset within each N category. Bars show pointwise 95% paired bootstrap intervals. These static fields do not establish dynamical equilibrium.",
+  "caption": "Plummer force recovery with a single softening length, G=M=a=1. The inner and outer shells each contain 20% of the smooth mass. Panel a shows the largest fractional excess of mean squared vector acceleration error (MSE) over each shell\u2019s own grid minimum. Minimax minimizes this excess. The budget limits the expected whole-sphere increase to 5%. A finite sample can exceed it. Panels b and c compare that budget with the whole-sphere optimum. Diamonds show predictions at the softening selected separately on the grid for each N. Circles show the first run (seed 1729) and triangles the replication (seed 1730). Each CUDA run measures percentage changes in ensemble means from 512 independent source clouds per N and 128 probes per shell per cloud. Predictions and samples are offset within each N category. Bars show pointwise 95% paired bootstrap intervals. At N = 1,024 the whole-sphere prediction lies 0.0035 percentage points above the first-run interval. At N = 4,096 the whole-sphere prediction lies 0.02 percentage points below the first-run interval. At N = 65,536 the replicated whole-sphere estimate is +5.13% against a prediction of +4.88%. These static fields do not establish dynamical equilibrium.",
   "sources": [
     {
       "file": "study.json",
@@ -29,12 +29,24 @@
     {
       "file": "comparison.csv",
       "sha256": "07410e29b28ec0774c3340aa5889f09a9185784fe62e8988640f8cf5c8e47b10"
+    },
+    {
+      "file": "replication/study.json",
+      "sha256": "cc64e14a1bfc9e7650a2ad8bf332e41cafe33a83c0a41a4fbd3c2a24866ba167"
+    },
+    {
+      "file": "replication/policies.csv",
+      "sha256": "1ba6dcf58c82bf7d030cdd7e2ed1e1e2765b12684e21b4a8111040a0641e6c49"
+    },
+    {
+      "file": "replication/comparison.csv",
+      "sha256": "565a5a466f3c9021f8615406e46c609cbb68aae255e62014b2e8b83361fd420e"
     }
   ],
-  "style_source_sha256": "3d4515446280680969d21e30489b0b3b1ce6a7638490e068ee71e2fdaab84a65",
+  "style_source_sha256": "41173273190afd37f1d5a2d23f5836800dbb2097cba475eb3df8ec64bd1dd956",
   "layout_warnings": [],
   "figure_metadata": {
     "title": "Plummer force resolution",
-    "renderer_sha256": "f38d5c527c64c0d6b3372cae91f7d4d240b8131bafc976b032f2da03d2384472"
+    "renderer_sha256": "b173d7870c7d126c034a9248f81119151607d0f19366a21a60a4c57845a60205"
   }
 }

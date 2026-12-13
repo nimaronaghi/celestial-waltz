@@ -54,29 +54,40 @@ class TestEvidence(unittest.TestCase):
         coarse = read_csv(FILM / "diagnostics.csv")
         extended = read_csv(DATA / "passage.csv")
         comparison = read_csv(DATA / "convergence.csv")
-        self.assertEqual(len(coarse), len(comparison))
-        self.assertEqual(len(extended), 289 + 126)
+        run = read_json(DATA / "passage.json")
+        self.assertEqual(run["initial_sha256"], read_json(FILM / "run.json")["initial_sha256"])
+        self.assertEqual(run["steps"], [1 / n for n in (48, 96, 192)])
+        self.assertEqual(len(coarse), 289)
+        self.assertEqual(len(comparison), 1801)
+        self.assertEqual(len(extended), len(comparison))
+        for i, (row, step) in enumerate(zip(extended, comparison, strict=True)):
+            self.assertEqual(int(row["frame"]), i)
+            self.assertEqual(step["frame"], row["frame"])
+            self.assertEqual(float(step["time"]), i / 12)
+            self.assertEqual(step["time"], row["time"])
+            self.assertTrue(all(math.isfinite(float(x)) and float(x) >= 0
+                                for x in (*row.values(), *step.values())))
         for original, follow, step in zip(coarse, extended, comparison):
             self.assertEqual(original["frame"], step["frame"])
             self.assertEqual(float(original["rms_position_difference"]), float(step["h_rms"]))
             for key in ("frame", "time", "separation", "fine_separation",
                         "relative_energy_error", "fine_relative_energy_error"):
                 self.assertEqual(float(follow[key]), float(original[key]))
-        for i, row in enumerate(extended[289:], 25):
-            self.assertEqual(float(row["time"]), i)
-            self.assertEqual(int(row["frame"]), i * 12)
-        for i in [48, 138, 288]:
-            ratio = float(comparison[i]["h_rms"]) / float(comparison[i]["half_rms"])
-            self.assertAlmostEqual(math.log2(ratio), 2., delta=.1)
+        for row in comparison[1:289]:
+            ratio = float(row["h_rms"]) / float(row["half_rms"])
+            self.assertAlmostEqual(math.log2(ratio), 2., delta=.005)
 
     def test_turnaround_and_late_center_dependence(self):
         rows = read_csv(DATA / "passage.csv")
-        for prefix in ("", "fine_"):
-            for key, peak in (("separation", 77), ("inner_separation", 68)):
+        for prefix in ("", "fine_", "quarter_"):
+            for key, lo, hi in (("separation", 76, 78), ("inner_separation", 64, 72)):
                 largest = max(rows, key=lambda row: float(row[prefix + key]))
-                self.assertEqual(float(largest["time"]), peak)
+                self.assertTrue(lo < float(largest["time"]) < hi)
+            early_return = rows[122 * 12]
+            self.assertLess(float(early_return[prefix + "inner_separation"]), 1.)
+            self.assertAlmostEqual(float(early_return[prefix + "separation"]), 8., delta=.05)
             late = [r for r in rows if float(r["time"]) >= 140]
-            self.assertEqual(len(late), 11)
+            self.assertEqual(len(late), 121)
             self.assertLess(max(float(r[prefix + "inner_separation"]) for r in late), 1.)
             self.assertGreater(min(float(r[prefix + "separation"]) for r in late), 9.8)
         report = read_json(DATA / "checks.figure.json")
@@ -124,7 +135,9 @@ class TestStates(unittest.TestCase):
         info = read_json(FILM / "run.json")
         rows = read_csv(FILM / "diagnostics.csv")
         states = read_csv(DATA / "passage.csv")
-        for index in (0, 138, 288):
+        frames = [0, 138, 288, 924, 1464, 1800]
+        self.assertEqual(read_json(DATA / "passage.json")["saved_frames"], frames)
+        for index in frames:
             with np.load(DATA / f"frame-{index:03d}.npz", allow_pickle=False) as frame:
                 x, v, m = (frame[key] for key in ("positions", "velocities", "masses"))
             self.assertEqual(x.shape, (16384, 3))
@@ -134,8 +147,13 @@ class TestStates(unittest.TestCase):
                 packed = np.column_stack((x, v, m)).astype("<f8")
                 self.assertEqual(hashlib.sha256(packed.tobytes()).hexdigest(), info["initial_sha256"])
             stats = encounter.diagnostics(x, v, m, "cpu", info["eps"])
-            for key in ("kinetic", "potential", "energy", "separation"):
-                self.assertAlmostEqual(stats[key], float(rows[index][key]), delta=1e-12)
+            if index < len(rows):
+                for key in ("kinetic", "potential", "energy", "separation"):
+                    self.assertAlmostEqual(stats[key], float(rows[index][key]), delta=1e-12)
+            initial = float(rows[0]["energy"])
+            self.assertAlmostEqual(abs(stats["energy"] / initial - 1),
+                                   float(states[index]["relative_energy_error"]), delta=1e-11)
+            self.assertAlmostEqual(stats["separation"], float(states[index]["separation"]), delta=1e-11)
             self.assertAlmostEqual(passage.separation(x, inner=True),
                                    float(states[index]["inner_separation"]), delta=1e-11)
 
@@ -146,6 +164,34 @@ class TestStates(unittest.TestCase):
         x = np.concatenate((cloud, np.ones_like(cloud)))
         self.assertAlmostEqual(passage.separation(x, inner=True), math.sqrt(3))
         self.assertGreater(passage.separation(x), 900)
+
+    def test_point_mass_extrapolation_from_the_last_movie_frame(self):
+        # Deliberately replace each equal-mass cloud by a point at its mean.
+        # The resulting Kepler ellipse tests a rough prediction in the text.
+        with np.load(DATA / "frame-288.npz", allow_pickle=False) as frame:
+            def relative(key):
+                a, b = np.split(frame[key], 2)
+                return b.mean(axis=0) - a.mean(axis=0)
+            r, v = relative("positions"), relative("velocities")
+        mu = 2.
+        radius = np.linalg.norm(r)
+        energy = np.dot(v, v) / 2 - mu / radius
+        self.assertAlmostEqual(energy, -.1552136062)
+        self.assertGreater(np.dot(r, v), 0)  # outward branch
+        a = -mu / (2 * energy)
+        e = math.sqrt(1 - np.linalg.norm(np.cross(r, v))**2 / (mu * a))
+        anomaly = math.acos((1 - radius / a) / e)
+        mean_anomaly = anomaly - e * math.sin(anomaly)
+        motion = math.sqrt(mu / a**3)
+        apocenter = 24 + (math.pi - mean_anomaly) / motion
+        pericenter = 24 + (2 * math.pi - mean_anomaly) / motion
+        self.assertAlmostEqual(apocenter, 48.4011, places=4)
+        self.assertAlmostEqual(pericenter, 84.7290, places=4)
+        self.assertAlmostEqual(a * (1 + e), 12.0774, places=4)
+        self.assertAlmostEqual(a * (1 - e), .8081, places=4)
+        samples = read_csv(DATA / "passage.csv")
+        # At the predicted pericenter the original centroids are still far apart.
+        self.assertGreater(float(samples[round(pericenter * 12)]["separation"]), 15.)
 
     def test_replay_integrator_matches_cpu(self):
         initial = encounter.initial_state(7, 37)
@@ -164,9 +210,17 @@ class TestStates(unittest.TestCase):
                                    "--refine", "--output", str(source)]), 0)
             with self.assertRaises(ValueError):
                 passage.follow(source, output, "cpu", until=0)
+            with self.assertRaisesRegex(ValueError, "snapshot times"):
+                passage.follow(source, output, "cpu", until=2, save_times=(3,))
             self.assertEqual(main(["passage", "--input", str(source), "--output", str(output),
-                                   "--backend", "cpu", "--until", "2"]), 0)
-            self.assertEqual(len(read_csv(output / "passage.csv")), 14)
+                                   "--backend", "cpu", "--until", "2", "--save-times", "2"]), 0)
+            self.assertEqual(len(read_csv(output / "passage.csv")), 25)
+            self.assertEqual(len(read_csv(output / "convergence.csv")), 25)
+            self.assertTrue((output / "frame-024.npz").is_file())
+            (source / "checks").mkdir()
+            (source / "checks" / "frame-000.npz").write_bytes((output / "frame-024.npz").read_bytes())
+            with self.assertRaisesRegex(ValueError, "initial conditions"):
+                passage.follow(source, Path(tmp) / "mismatch", "cpu", until=2)
             with self.assertRaises(ValueError):
                 passage.follow(source, output, "cpu", until=2)
             with self.assertRaisesRegex(ValueError, "CUDA FP64"):

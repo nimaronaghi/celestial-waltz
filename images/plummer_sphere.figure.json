@@ -23,7 +23,7 @@
       "sha256": "eed68ee2aa8b45a442603f48f8ce1ff0da46262e99ef9c617a74714d07ea7640"
     }
   ],
-  "style_source_sha256": "3d4515446280680969d21e30489b0b3b1ce6a7638490e068ee71e2fdaab84a65",
+  "style_source_sha256": "41173273190afd37f1d5a2d23f5836800dbb2097cba475eb3df8ec64bd1dd956",
   "layout_warnings": [],
   "figure_metadata": {
     "title": "Plummer sphere at initialization",
@@ -37,7 +37,7 @@
     "particle_mass": 1,
     "projection": "xy",
     "source_sha256": {
-      "generate_images.py": "fc49bc1b7c320507cd5e751918b74acef759d9deddf756eb606bd9c62440658a",
+      "generate_images.py": "cdb558c6ed265f22d422565631bfaadfd0296e082b8eaf1d0f67ea32120ecf7f",
       "nbody.py": "f1d81f45825781f7041e11e4fcb4daad6fdaa460957483372b601c37059f8a13"
     },
     "center_xy": [
