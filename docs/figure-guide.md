@@ -1,29 +1,30 @@
 # Scientific figure guide
 
-Figures in this repository are generated from saved numerical data. Their
-purpose is to make the evidence, numerical assumptions, and limitations easy
-to inspect. The design is a consistent scientific house style, not a claim of
-compliance with every journal or of research novelty.
+[Project overview](../README.md) · [Force study](force-resolution.md) · [CUDA benchmark](cuda.md) · [CPU experiments](numerical-methods.md)
 
 ## Redraw existing results
 
-Install the optional plotting dependencies once, then render the saved examples:
+From the repository root in an [activated environment](numerical-methods.md#setup),
+run the following commands. They read the checked-in measurements and write
+to `results/`. You can redraw the GPU results on a CPU without installing CuPy.
 
 ```bash
-python -m pip install -e '.[plot]'
-celestial-waltz figures --validation examples/validation --benchmark examples/force-benchmark
-```
-
-This command reads the existing reports and CSV files and redraws their
-figures. It does not rerun integration or timing measurements. To put the
-exports in a separate directory:
-
-```bash
+python -m pip install -e ".[study,plot]"
+celestial-waltz study-figures --study examples/softening --cuda examples/cuda --output results/figures
 celestial-waltz figures --validation examples/validation --benchmark examples/force-benchmark --output results/figures
 ```
 
-That output contains `validation/` and `benchmark/` subdirectories. The base
-filename is `validation` or `benchmark`, respectively:
+Keep `--output` when working from `examples/`. Without it, both commands
+write the exports alongside the source tables and can replace tracked files.
+
+| Figure | Main inputs | Output stem in `results/figures/` |
+|---|---|---|
+| [Regional force errors](../examples/softening/resolution.png) | [Softening choices](../examples/softening/policies.csv) and [paired changes](../examples/softening/comparison.csv) | `resolution` |
+| [GPU throughput and precision](../examples/cuda/precision.png) | [Kernel timings](../examples/cuda/timings.csv) and [accuracy](../examples/cuda/accuracy.csv) | `precision` |
+| [Circular binary](../examples/validation/validation.png) | [Validation report](../examples/validation/report.json), [convergence](../examples/validation/convergence.csv) and [trajectories](../examples/validation/) | `validation/validation` |
+| [CPU force comparison](../examples/force-benchmark/benchmark.png) | [Configuration](../examples/force-benchmark/metadata.json) and [timing samples](../examples/force-benchmark/raw_timings.csv) | `benchmark/benchmark` |
+
+Each of these four exports includes the following files.
 
 | Export | Use |
 |---|---|
@@ -33,11 +34,22 @@ filename is `validation` or `benchmark`, respectively:
 | `.caption.txt` | Figure caption describing the plotted experiment |
 | `.figure.json` | Input hashes, renderer identity, environment, and physical export dimensions |
 
-Keep captions and provenance with the image files. Raw CSV/JSON measurements
-remain the numerical record. A new benchmark run produces new timings;
-changing typography or layout should not silently replace those measurements.
-The [methods document](numerical-methods.md) gives commands for new experiments
-and explains how to interpret their results.
+### Rebuild the README figure
+
+```bash
+python -m celestial_waltz.profile --output results/profile
+```
+
+The [profile script](../celestial_waltz/profile.py) reconstructs the first
+cloud at the largest particle count from the [saved seed](../examples/softening/study.json).
+It recomputes the expected error at 801 radii for the two lengths in
+[policies.csv](../examples/softening/policies.csv). The curve describes an
+average over possible clouds. It does not measure the error of the particular
+cloud on the left.
+
+This command writes `profile.png`, `radial.csv` and `profile.json` to
+`results/profile/`. The profile has its own layout and 180 dpi PNG export.
+The print settings below apply to the four figures in the table.
 
 ## Physical layout and typography
 
@@ -51,7 +63,8 @@ colors, or export behavior independently.
 | Double-column width | 183 mm |
 | Single-column width for future figures | 89 mm |
 | Four-panel validation figure | 183 × 132 mm |
-| Two-panel force benchmark | 183 × 85 mm |
+| CPU and GPU benchmarks | 183 × 85 mm |
+| Regional force errors | 183 × 86 mm |
 | Typeface | STIXGeneral serif with matching mathematical notation |
 | Base, tick, and legend text | 8 pt at the intended physical size; convergence legend 7 pt |
 | Axis labels | 9 pt |
