@@ -3,11 +3,27 @@
 [Overview](../README.md) · [Check the numbers](#check-the-reported-changes-without-a-gpu) · [Reproduce the study](#reproduce-or-extend-the-experiment) · [Literature](literature/README.md) · [CUDA benchmark](cuda.md) · [Data](../examples/softening/)
 
 **How much does a small increase in average error help the outskirts?**
-Across five particle counts, allowing up to 5% more expected mean squared
-acceleration error for the sphere reduces that error by **12.5–13.4%**
-in the outer fifth by mass. The corresponding reduction in root mean
-squared error is about 6.4–7.0%. Each calculation uses one softening
-length throughout the sphere.
+A Plummer sphere is a model star cluster with a known gravitational field.
+Representing it with particles makes the field noisy. A softening length
+sets the distance over which the simulation weakens the pull of close
+neighbors. Increasing that length smooths the noise but also changes the
+average field.
+
+For a sphere with 65,536 particles, the length that minimizes overall
+mean squared acceleration error is 0.05227 scale radii on the search grid.
+Allowing up to 5% more expected error across the sphere lets us choose
+0.06133 to reduce the largest percentage penalty across three regions.
+Each choice uses one length throughout the sphere.
+
+| Change in mean squared acceleration error | Prediction | [512 clouds, seed 1729](../examples/softening/comparison.csv) | [512 clouds, seed 1730](../examples/softening/replication/comparison.csv) |
+|---|---:|---:|---:|
+| Outer fifth by mass | −13.44% | −13.32% | −13.49% |
+| Whole sphere | +4.88% | +4.77% | +5.13% |
+
+The 5% limit applies to the expected error. The two samples fall on
+opposite sides of that limit. Across [all five particle counts](#predictions),
+the predicted reduction in the outer fifth is **12.5–13.4%** in mean
+squared error, or about 6.4–7.0% in root mean squared error.
 
 The outer fifth receives 20% of the weight in the average, but its absolute
 acceleration errors are small. At 65,536 particles it accounts for only
@@ -22,7 +38,10 @@ denominator. The 13.4% reduction compares the two settings directly.
 
 ## What was compared
 
-A Plummer sphere describes an idealized, spherical distribution of mass. A particle simulation replaces it with a finite random sample. Nearby particles can dominate the noisy force estimate. Softening weakens their contribution but also distorts the mean field. The aim here is to recover the **smooth Newtonian acceleration** at independent test points in a single snapshot.
+The reference is the **smooth Newtonian acceleration** at independent test
+points in a single snapshot. The [encounter](encounter.md) instead follows
+moving particles that also generate the forces. Its softening length and
+timestep require separate checks.
 
 Use $G=M=a=1$, with $a$ the Plummer scale radius. Draw $N$ independent positions without truncation, recentering or rescaling, and assign mass $1/N$ to each. This normalization differs from the simulation initializer's unit particle masses. The cumulative mass fraction and exact acceleration are
 
@@ -170,9 +189,11 @@ At 65,536, the two sample means bracket the 5% threshold. Neither contradicts th
 
 The [first comparison table](../examples/softening/comparison.csv) and
 [replication table](../examples/softening/replication/comparison.csv) store
-changes as fractions. Filter both to `n=65536` and `policy=budget5` to see
-the values in the [overview](../README.md). The `global` region means the
-whole sphere. The `global` policy is the baseline softening length.
+changes as fractions. Filter both to `n=65536` and `policy=budget5`, then
+select `region=outer` and `region=global`. Multiply `predicted_change` and
+`sampled_change` by 100 to recover the percentages above. The `global`
+region means the whole sphere. The `global` policy is the baseline
+softening length.
 
 The following Python example uses only the standard library. Run it from the
 repository root to reconstruct both estimates from the individual clouds

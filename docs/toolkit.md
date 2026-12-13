@@ -1,11 +1,23 @@
 # Simulation toolkit
 
-[Project overview](../README.md) · [Encounter movie](encounter.md) · [CUDA benchmark](cuda.md)
+[Project overview](../README.md) · [Setup](#install-the-cpu-core-and-optional-plotting) · [Python example](#run-a-seeded-simulation) · [Tests](#development)
 
-The standard-library CPU core includes direct summation, a Barnes–Hut
-octree, leapfrog, symplectic Euler and RK4. The [physics verification
-report](physics-verification.md) covers analytic orbits, force–potential
-consistency, conservation and initial-condition sampling.
+Use `simulate` to choose a force solver and integrator in the [CPU simulator](../nbody.py).
+Use `encounter` to follow the two clusters shown in the README. It fixes
+the integrator and initial geometry so you can compare runs at the same
+times. Run `python -m celestial_waltz --help` to list all commands.
+
+| Task | Command | Installation from the repository root |
+|---|---|---|
+| [Check an orbit](#verify-a-circular-binary) or [run a simulation](#run-a-seeded-simulation) | `validate`, `simulate` | `python -m pip install -e .` |
+| [Compare the CPU solvers](#measure-cpu-accuracy-and-runtime) and plot the results | `benchmark --plot` | `python -m pip install -e ".[plot]"` |
+| [Estimate force errors](force-resolution.md#cpu-predictions-and-a-small-particle-check) or [redraw the saved figures](figure-guide.md#redraw-existing-results) | `softening`, `study-figures`, `plate` | `python -m pip install -e ".[study,plot]"` |
+| [Make a small movie on the CPU](encounter.md#make-a-small-movie-on-the-cpu) | `encounter`, then `film` | `python -m pip install -e ".[film]"` |
+| [Run the full encounter](encounter.md#run-the-full-experiment-on-cuda) or [time the CUDA kernel](cuda.md#run-and-inspect) | `encounter --backend cuda`, `cuda-benchmark` | `python -m pip install -e ".[cuda,film]"` |
+
+The `cuda` extra uses CuPy to compile the [CUDA C++ kernel](../celestial_waltz/gravity.cu).
+The `gpu` extra installs the separate [PyTorch solver](#optional-visualization-and-tensors).
+The published encounter and GPU benchmarks use the CuPy implementation.
 
 ## Install the CPU core and optional plotting
 
@@ -30,8 +42,9 @@ python3 -m venv .venv
 
 The `plot` extra is optional. `pip install -e .` installs the dependency-free
 CPU core. Validation without `--plot` still writes all numerical results.
-After activating the environment, the commands below are available directly.
-They also work as `python -m celestial_waltz ...`.
+For the shorter commands below, [activate the environment](numerical-methods.md#setup)
+or use the same executable paths as above. From a checkout, the core
+commands also work as `python -m celestial_waltz ...` without installation.
 
 ## Verify a circular binary
 
@@ -78,9 +91,15 @@ sim = BarnesHutSimulation(
     dt=0.01, eps=0, mode="direct", integrator="leapfrog",
 )
 diagnostics = sim.run(1000, verbose=False)
+print(sim.particles[0])
+print(diagnostics["relative_energy_error"])
 ```
 
-Supplied particles are copied so an experiment does not modify its input fixture.
+This pair starts one unit apart with total mass one. The example uses
+unsoftened gravity (`eps=0`) and reports the change in energy between the
+start and end of the run. The [orbit check](numerical-methods.md#supply-your-own-particles)
+also tracks the largest error along the way. The simulator copies the
+supplied particles, so you can reuse them for another run.
 Legacy imports such as `from nbody import BarnesHutSimulation` continue to work.
 The installed package exposes [benchmarking](../celestial_waltz/benchmark.py),
 [recording](../celestial_waltz/recorder.py) and the

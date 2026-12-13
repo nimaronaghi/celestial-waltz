@@ -1,6 +1,6 @@
 # Close passage of two Plummer spheres
 
-[Overview](../README.md) · [1080p movie](../examples/encounter/encounter.mp4) · [Measurements](../examples/encounter/diagnostics.csv) · [Run configuration](../examples/encounter/run.json)
+[Overview](../README.md) · [Return passage](#beyond-the-film) · [Check the last frame](#check-the-last-frame) · [Reproduction](#reproduction)
 
 Two spherical particle clouds pass close to each other under their mutual gravity. The colors retain the identity of each particle's starting cloud. Watch the circle and square as the bright centers move past one another. The markers follow the centers of mass of **all** the particles of each original group, including those outside the frame.
 
@@ -13,6 +13,8 @@ Two spherical particle clouds pass close to each other under their mutual gravit
 | 288 | 24 | 8.09133 | [Final state](../examples/encounter/end.png) |
 
 The image shows the $x,y$ plane. The graph uses the three-dimensional distance $d=\lVert\bar{\mathbf x}_A-\bar{\mathbf x}_B\rVert$. Its faint line shows the complete recorded history and its bright line tracks playback. The video uses all 289 saved positions at 24 frames per second. The [GitHub preview](../examples/encounter/preview.gif) takes every third frame, including the closest sample, then pauses before looping. The [wide-screen version](../examples/cluster-passage/README.md) rotates the image 34° clockwise. Its separate [distance table](../examples/cluster-passage/separation.csv) matches every one of the 289 samples in the annotated movie. Both views show the same experiment.
+
+[Download the annotated movie (1080p, 14 MB)](https://raw.githubusercontent.com/nimaronaghi/celestial-waltz/main/examples/encounter/encounter.mp4) · [Measurements](../examples/encounter/diagnostics.csv) · [Run configuration](../examples/encounter/run.json)
 
 ### A comparison on one count scale
 
@@ -127,6 +129,52 @@ Compensation reduced the RMS difference from FP64 by a factor of 13.05 at the fi
 
 [Every epoch](../examples/encounter/checks/trajectory-precision.csv) · [Precision settings and checksums](../examples/encounter/checks/trajectory-precision.json) · [Separate timing benchmark](cuda.md)
 
+### Check the last frame
+
+The last frame gives a way to compare timestep and rounding effects using
+only the Python standard library. Both comparisons start from the same
+reference trajectory, with double-precision forces and a timestep of 1/48.
+
+- [diagnostics.csv](../examples/encounter/diagnostics.csv) compares that
+  trajectory with a second run at 1/96. The column `rms_position_difference`
+  measures the offset between matching particles.
+- [trajectory-precision.csv](../examples/encounter/checks/trajectory-precision.csv)
+  keeps the timestep at 1/48 and varies the force calculation. Its
+  `rms_distance` column uses the same particles, units and reference.
+
+Run this from the repository root. Select the matching frame explicitly
+because the replay table contains a separate sequence for each mode.
+
+```python
+import csv
+from pathlib import Path
+
+folder = Path("examples/encounter")
+with (folder / "diagnostics.csv").open(newline="") as file:
+    last = list(csv.DictReader(file))[-1]
+with (folder / "checks/trajectory-precision.csv").open(newline="") as file:
+    shifts = {
+        row["mode"]: float(row["rms_distance"])
+        for row in csv.DictReader(file) if row["frame"] == last["frame"]
+    }
+
+step = float(last["rms_position_difference"])
+print("Frame", last["frame"], "at time", last["time"])
+print(f"Half step / FP32  {step / shifts['float32']:.1f}")
+print(f"FP32 / Kahan      {shifts['float32'] / shifts['kahan']:.2f}")
+```
+
+```text
+Frame 288 at time 24.0
+Half step / FP32  101.6
+FP32 / Kahan      6.36
+```
+
+The first ratio compares two changes to the simulation. The second isolates
+the effect of compensating the single-precision sums. Both ratios refer to
+position differences at one time. The [kernel benchmark](cuda.md#what-does-precision-cost)
+measures acceleration on a separate, fixed set of positions.
+
 ## Sensitivity to the initial sample
 
 The [sensitivity experiment](../celestial_waltz/sensitivity.py) repeats the first 24 units at $h=1/48$ with eight seed pairs (2718/2719 through 2732/2733). Each pair is used in all three configurations. Changing particle count redraws the finite cloud. At fixed count, changing softening preserves every initial coordinate and velocity.
@@ -147,15 +195,88 @@ All distances use the original groups' 3D centroids in units of $a$. Increasing 
 
 ## Reproduction
 
-From an activated Python environment in the checkout, use fresh output directories. A small CPU example exercises the integration, time series, encoding and stills with 128 particles.
+Run the commands from the repository root in an [activated environment](numerical-methods.md#setup).
+Choose new or empty output directories. The checkout includes all 289 rows
+of movie diagnostics and six complete particle snapshots. Only the full
+movie render and the precision replay need the positions at every frame.
+
+### Check the published frames without a GPU
+
+These commands use the archived snapshots and tables. No additional data
+download is needed.
 
 ```bash
 python -m pip install -e ".[film]"
+python -m unittest tests.test_film tests.test_passage -v
+celestial-waltz plate --output results/plots
+celestial-waltz passage-figure --output results/plots
+```
+
+The [particle tests](../tests/test_passage.py) recalculate total energy
+and both center estimates from the six snapshots. The [media tests](../tests/test_film.py)
+decode the movie and compare the stills with matching and adjacent frames.
+Open `results/plots/return.png` for the two center estimates and
+`results/plots/checks.png` for the timestep comparisons. The
+[figure guide](figure-guide.md) covers the other exports.
+
+### Make a small movie on the CPU
+
+With the same `film` installation, try 64 particles per group. The smaller
+sample changes the initial conditions and the resulting trajectory.
+
+```bash
 celestial-waltz encounter --backend cpu --count 64 --refine --output results/small
 celestial-waltz film --input results/small --output results/small-film
 ```
 
-To reproduce the published configuration on a compatible NVIDIA GPU, use the following commands. The original run used an RTX 5060 Laptop GPU. The renderer can also run on a CPU-only machine with the saved simulation directory.
+Open `results/small-film/encounter.mp4` or `closest.png` in the same folder.
+The simulation saves positions for the original timestep in
+`results/small/positions.npy`. With `--refine`, the `fine_` columns in
+`results/small/diagnostics.csv` show the second run at half the timestep.
+
+### Reuse the archived trajectory
+
+With the `film` extra installed, you can render the full 16,384-particle
+movie on the CPU without repeating the simulation. Create `results/download/`
+and put the following files there.
+
+| File | Source |
+|---|---|
+| `positions.npy` | [Release download, 108 MiB](https://github.com/nimaronaghi/celestial-waltz/releases/download/encounter-data-v1/positions.npy) |
+| `run.json` | Copy the [run configuration](../examples/encounter/run.json) from `examples/encounter/` |
+| `diagnostics.csv` | Copy the [frame measurements](../examples/encounter/diagnostics.csv) from the same directory |
+
+```bash
+celestial-waltz film --input results/download --output results/render
+```
+
+The [renderer](../celestial_waltz/film.py) checks the file hashes in
+`run.json` and recomputes the centers and separations. The original
+[film manifest](../examples/encounter/film.json) records media hashes,
+software versions and still indices.
+
+To replay the four force modes, use a [CUDA-capable system](cuda.md#run-and-inspect).
+Create `results/download/checks/` and copy the [initial snapshot](../examples/encounter/checks/frame-000.npz)
+there as `frame-000.npz`. This gives the replay the archived velocities
+and masses as well as positions.
+
+```bash
+python -m pip install -e ".[cuda,film]"
+celestial-waltz trajectory-precision --input results/download --output results/download-precision
+```
+
+To repeat just the **long integration**, the checkout already contains
+everything needed for the initial state. With the CUDA installation above,
+run the following without downloading `positions.npy`.
+
+```bash
+celestial-waltz passage --input examples/encounter --backend cuda --until 150 --save-times 77 122 150 --output results/long-run
+```
+
+### Run the full experiment on CUDA
+
+The following commands start from the original seeds. The published run
+used an RTX 5060 Laptop GPU. Floating-point results can vary across systems.
 
 ```bash
 python -m pip install -e ".[cuda,film]"
@@ -166,14 +287,14 @@ celestial-waltz passage --input results/encounter --backend cuda --until 150 --s
 celestial-waltz sensitivity --backend cuda --output results/sensitivity
 ```
 
-The simulation writes `positions.npy`, `diagnostics.csv` and `run.json`. The manifest records the initial state hash, solver hashes and environment. Reproduction on other hardware may differ in floating-point details. The [checks folder](../examples/encounter/checks/) collects the outputs of the three follow-up calculations.
+The simulation writes `positions.npy`, `diagnostics.csv` and `run.json`.
+The manifest records the initial state hash, solver hashes and environment.
+The replay and passage commands check that initial state before integrating.
+They regenerate it from the seeds when the input has no archived snapshot.
+Compare the results with the [saved follow-up calculations](../examples/encounter/checks/).
 
-**Replay the archived run on CUDA.** Assemble `results/download` as in step 3 below. Copy [the initial snapshot](../examples/encounter/checks/frame-000.npz) to `results/download/checks/frame-000.npz` and run `celestial-waltz trajectory-precision --input results/download --output results/download-precision`. The snapshot supplies the original velocities, positions and masses even if random sampling differs across platforms. The replay and passage commands check the initial state's SHA-256 and use the seeds only when the snapshot is absent. For the long integration alone, use `passage --input examples/encounter` with the remaining options above.
-
-### Check the published frames without a GPU
-
-1. Install `.[film]`. Run `python -m unittest tests.test_film tests.test_passage -v`. The [particle tests](../tests/test_passage.py) read the six `.npz` snapshots, including full velocities and masses. They independently recompute total energy with a CPU pair sum and compare both center estimates with the recorded distances. The [media tests](../tests/test_film.py) decode all frames and compare the stills against matching and adjacent samples. GitHub Actions runs these checks on CPU. CUDA-specific tests require a local NVIDIA device.
-2. To redraw both sets of snapshots, run `celestial-waltz plate --output results/plots`. To redraw the comparison of trajectories, run `celestial-waltz passage-figure --output results/plots`. The [figure guide](figure-guide.md) covers all the plots.
-3. To rerender the complete film, download [positions.npy (108 MiB)](https://github.com/nimaronaghi/celestial-waltz/releases/download/encounter-data-v1/positions.npy) into a fresh local folder alongside copies of [run.json](../examples/encounter/run.json) and [diagnostics.csv](../examples/encounter/diagnostics.csv). Name that folder `results/download`, then run `celestial-waltz film --input results/download --output results/render`. The renderer checks both file hashes and recomputes centroids and separations from the particles. The [film manifest](../examples/encounter/film.json) records the original media hashes, software versions and still indices.
-
-The [CUDA comparison test](../tests/test_encounter.py) evolves a smaller system of 2,048 particles through 12 full steps on both devices. All recorded position and velocity components must agree at relative and absolute tolerances of $10^{-13}$. Run `python -m unittest tests.test_encounter.TestCudaEncounter -v` on a CUDA installation.
+For a smaller device comparison, run
+`python -m unittest tests.test_encounter.TestCudaEncounter -v`.
+The [trajectory test](../tests/test_encounter.py) evolves 2,048 particles
+through 12 full steps on both devices. All recorded position and velocity
+components must agree at relative and absolute tolerances of $10^{-13}$.
