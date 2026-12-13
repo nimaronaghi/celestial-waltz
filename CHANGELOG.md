@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.3.0 — Plummer force resolution and CUDA gravity
+
+- Compute expected acceleration error by mass shell with a fixed-count
+  bias and variance calculation. Compare global, minimax and constrained
+  softening choices and record quadrature and grid refinement.
+- Add blocked NumPy and tiled CUDA field evaluation for independent probes
+  or particle targets, with FP32, compensated FP32, mixed and FP64 sums.
+- Publish paired particle ensembles, bootstrap intervals, GPU timings,
+  numerical checks, figure generation and a three-part literature review.
+- Keep the dependency-free core and existing PyTorch solver available.
+  Install the optional `study` or `cuda` extras for the new computations.
+
 ## 0.2.0 — Numerical verification and reproducible experiments
 
 - Correct direct-force accumulation, mass-weighted tree centers, dynamic tree
