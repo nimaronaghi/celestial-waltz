@@ -11,7 +11,7 @@ cluster through the encounter. At `t = 11.5`, their centers of mass reach
 the smallest recorded separation, 1.79 scale radii. The bar spans two
 scale radii. Time is in simulation units.
 
-[Watch the 12-second movie (MP4)](examples/cluster-passage/passage.mp4?raw=1) · [Three snapshots and the simulation setup](examples/cluster-passage/README.md) · [Frame data](examples/cluster-passage/separation.csv)
+[Download the movie (MP4, 12 s, 18 MB)](examples/cluster-passage/passage.mp4?raw=1) · [Three snapshots](examples/cluster-passage/sequence.png) · [Simulation setup](examples/cluster-passage/README.md) · [Frame data](examples/cluster-passage/separation.csv)
 
 The experiments below use a known gravitational field, an exact orbit and
 a double-precision CPU reference to measure how sampling, time integration
